@@ -1,0 +1,2795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GCP Healthcare Sender</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070708;
+    --bg-elev: #101114;
+    --bg-panel: #15161a;
+    --bg-input: #25272f;
+    --line: #2a2c33;
+    --line-strong: #3a3d47;
+    --text: #eceae4;
+    --muted: #9a968c;
+    --faint: #6e6a62;
+    --accent: #c9a86a;
+    --accent-soft: rgba(201, 168, 106, 0.14);
+    --accent-border: rgba(201, 168, 106, 0.35);
+    --ok: #8fbf9a;
+    --ok-bg: rgba(143, 191, 154, 0.12);
+    --warn: #d4a574;
+    --warn-bg: rgba(212, 165, 116, 0.12);
+    --danger: #d98989;
+    --focus: #c9a86a;
+    --radius: 2px;
+    --font: "Libre Franklin", "Segoe UI", sans-serif;
+    --display: "Newsreader", "Times New Roman", serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+    --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.5;
+    background:
+      radial-gradient(1200px 600px at 12% -10%, rgba(201, 168, 106, 0.08), transparent 55%),
+      radial-gradient(900px 500px at 100% 0%, rgba(90, 110, 140, 0.08), transparent 50%),
+      linear-gradient(180deg, #0c0d11 0%, var(--bg) 40%, #050506 100%);
+    background-attachment: fixed;
+  }
+
+  .app {
+    width: min(920px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 28px 0 56px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 28px;
+  }
+
+  .brand {
+    min-width: 0;
+  }
+
+  .brand-mark {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-family: var(--display);
+    font-size: clamp(1.7rem, 3vw, 2.15rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--text);
+  }
+
+  .brand p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    max-width: 36ch;
+  }
+
+  nav {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+    padding: 4px;
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+  }
+
+  nav a {
+    text-decoration: none;
+    color: var(--muted);
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    border: 1px solid transparent;
+    transition: color .15s ease, background .15s ease, border-color .15s ease;
+  }
+
+  nav a:hover { color: var(--text); }
+  nav a.active {
+    color: var(--bg);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .panel {
+    margin: 0 0 18px;
+    padding: 18px 18px 16px;
+    border: 1px solid var(--line);
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.02), transparent 40%),
+      var(--bg-panel);
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .panel-head h2,
+  fieldset > legend {
+    margin: 0;
+    padding: 0;
+    font-family: var(--display);
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .panel-head .step {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  fieldset {
+    display: block;
+    margin: 0 0 18px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.02), transparent 40%),
+      var(--bg-panel);
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+
+  fieldset > legend {
+    display: table;
+    float: none;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 16px;
+    padding: 0 0 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  label {
+    display: block;
+    margin: 12px 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  fieldset > label:first-of-type { margin-top: 0; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .field > label,
+  .grid .field > label,
+  .conn-grid .field > label {
+    margin: 0 0 6px;
+  }
+  .field-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    min-height: 28px;
+    margin-top: 8px;
+  }
+  .field-meta .muted {
+    margin: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+    word-break: break-word;
+  }
+  .field-meta .actions { margin: 0; flex: 0 0 auto; }
+  .fieldset-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+  }
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  #saList, #targetList { margin-top: 12px; }
+  #saList:empty, #targetList:empty { margin-top: 0; }
+  #homeEmpty { margin-top: 14px; }
+
+  input[type=text],
+  input[type=password],
+  input[type=number],
+  textarea,
+  select {
+    width: 100%;
+    padding: 10px 12px;
+    color: var(--text);
+    background: var(--bg-input);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    font-family: var(--mono);
+    font-size: 13px;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+
+  input[type=text]:focus,
+  input[type=password]:focus,
+  input[type=number]:focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  select {
+    appearance: none;
+    background-color: var(--bg-input);
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+      linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position:
+      calc(100% - 16px) calc(50% - 2px),
+      calc(100% - 11px) calc(50% - 2px);
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 32px;
+  }
+
+  textarea {
+    height: 190px;
+    resize: vertical;
+    line-height: 1.45;
+  }
+
+  input[type=file] {
+    max-width: 100%;
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 13px;
+  }
+  input[type=file]::file-selector-button {
+    margin-right: 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg-elev);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  button {
+    padding: 9px 14px;
+    margin: 0;
+    border: 1px solid var(--line-strong);
+    background: var(--bg-elev);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+  }
+
+  button:hover { border-color: var(--accent-border); color: var(--accent); }
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #16140f;
+  }
+  button.primary:hover {
+    background: #d7b87a;
+    border-color: #d7b87a;
+    color: #16140f;
+  }
+
+  button.ghost {
+    background: transparent;
+  }
+
+  pre, #log {
+    margin: 0;
+    padding: 12px 14px;
+    background: #050506;
+    border: 1px solid var(--line);
+    color: #c8c4ba;
+    font-family: var(--mono);
+    font-size: 12px;
+    white-space: pre-wrap;
+    max-height: 280px;
+    overflow: auto;
+  }
+
+  .warn {
+    background: var(--warn-bg);
+    border: 1px solid rgba(212, 165, 116, 0.35);
+    color: #e7c49a;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.45;
+    margin: 0 0 18px;
+  }
+
+  .muted {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 6px 0 0;
+  }
+
+  .empty {
+    background: var(--bg-input);
+    border: 1px dashed var(--line-strong);
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 12px;
+  }
+  .empty a { color: var(--accent); }
+
+  .status-ok { color: var(--ok); }
+  .status-pending { color: var(--warn); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 12px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    word-break: break-all;
+  }
+  th {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  td button { margin-left: 6px; padding: 6px 10px; font-size: 12px; }
+  td button:first-child { margin-left: 0; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 16px;
+    align-items: start;
+    width: 100%;
+  }
+  .grid .full { grid-column: 1 / -1; }
+
+  .conn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+    width: 100%;
+  }
+  .conn-grid:has(#saField[hidden]) {
+    grid-template-columns: 1fr;
+  }
+
+  .hl7view {
+    margin-top: 8px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    background: #08090b;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    overflow-x: auto;
+    white-space: pre;
+    min-height: 28px;
+    line-height: 1.55;
+  }
+  .hl7view .seg { font-weight: 500; color: var(--accent); cursor: pointer; }
+  .hl7view .sep { color: var(--faint); }
+  .hl7view .f, .hl7view .c { cursor: pointer; border-radius: 1px; }
+  .hl7view .f:empty, .hl7view .c:empty { display: inline-block; min-width: 8px; }
+  .hl7view .seg:hover { text-decoration: underline; text-underline-offset: 2px; }
+  .hl7view .f:hover { background: rgba(201, 168, 106, 0.18); }
+  .hl7view .c:hover { background: rgba(201, 168, 106, 0.32); }
+
+  #tip {
+    position: fixed;
+    display: none;
+    z-index: 20;
+    pointer-events: none;
+    background: #2f3138;
+    color: var(--text);
+    padding: 10px 12px;
+    border: 1px solid #4a4d57;
+    font-size: 12px;
+    width: max-content;
+    max-width: min(400px, calc(100vw - 16px));
+    box-sizing: border-box;
+    line-height: 1.45;
+    box-shadow: var(--shadow);
+  }
+  #tip .sec { margin-top: 6px; }
+  #tip .lbl { color: var(--muted); }
+  #tip .v { margin-top: 2px; padding-left: 6px; }
+  #tip code {
+    background: #2a2c33;
+    border-radius: 2px;
+    padding: 0 4px;
+    font-family: var(--mono);
+  }
+  #tip .cur { color: var(--ok); font-weight: 600; }
+  #tip .warn2 { color: var(--warn); margin-top: 4px; }
+
+  #segBrowser {
+    margin-top: 14px;
+    border: 1px solid var(--line);
+    background: var(--bg-elev);
+    padding: 10px 12px;
+  }
+  #segBrowser summary {
+    cursor: pointer;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+  #segBrowser[open] summary { margin-bottom: 8px; }
+
+  .segrow {
+    border: 1px solid var(--line);
+    background: var(--bg-panel);
+    padding: 10px 12px;
+    margin-top: 8px;
+  }
+  .segrow .top {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+  .segrow .top button { margin: 0 0 0 auto; }
+  .segrow pre {
+    margin: 6px 0 0;
+    padding: 8px 10px;
+    font-size: 12px;
+    white-space: pre;
+    overflow-x: auto;
+    max-height: none;
+  }
+  .segrow details { margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .segrow .why { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .segrow mark {
+    background: rgba(201, 168, 106, 0.28);
+    color: var(--text);
+    padding: 0 2px;
+  }
+  .segrow .flds div { padding: 2px 0; }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    padding: 2px 8px;
+    border: 1px solid transparent;
+  }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); border-color: rgba(143, 191, 154, 0.3); }
+  .badge.na { background: var(--warn-bg); color: var(--warn); border-color: rgba(212, 165, 116, 0.3); }
+  .badge.have { background: rgba(154, 150, 140, 0.12); color: var(--muted); border-color: var(--line); }
+
+  .sbbar {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .sbbar input { flex: 1; }
+  .sbbar select { width: auto; min-width: 220px; }
+
+  .autobar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: var(--bg-input);
+    border: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .autobar > span {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--faint);
+    width: 100%;
+  }
+  .autobar label {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .autobar input[type=checkbox] {
+    accent-color: var(--accent);
+  }
+
+  .check-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--text);
+    cursor: pointer;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 500;
+  }
+
+  .log-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 8px 0 10px;
+  }
+  .log-head h2 {
+    margin: 0;
+    font-family: var(--display);
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+  .log-head .meta {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .viewer-tabs {
+    margin-top: 14px;
+    border: 1px solid var(--line);
+    background: var(--bg-elev);
+  }
+  .viewer-tabbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    border-bottom: 1px solid var(--line);
+    background: #0e0f12;
+  }
+  .viewer-tabbar [role="tab"] {
+    padding: 8px 14px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+  }
+  .viewer-tabbar [role="tab"]:hover { color: var(--text); }
+  .viewer-tabbar [role="tab"].active {
+    color: #16140f;
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .viewer-hint {
+    margin: 0;
+    padding: 8px 12px 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .viewer-panel { padding: 10px 12px 12px; }
+  .viewer-panel .hl7view {
+    margin-top: 0;
+    border-color: var(--line-strong);
+  }
+  .hl7table-wrap {
+    max-height: 360px;
+    overflow: auto;
+    border: 1px solid var(--line-strong);
+    background: #08090b;
+  }
+  .hl7table-wrap table {
+    margin: 0;
+    font-size: 12.5px;
+  }
+  .hl7table-wrap th {
+    position: sticky;
+    top: 0;
+    background: #15161a;
+    z-index: 1;
+  }
+  .hl7table-wrap td.key {
+    font-family: var(--mono);
+    color: var(--accent);
+    white-space: nowrap;
+    width: 1%;
+  }
+  .hl7table-wrap td.segname {
+    color: var(--muted);
+    width: 28%;
+  }
+  .hl7table-wrap td.segname .fname {
+    color: var(--faint);
+  }
+  .hl7table-wrap td.val {
+    font-family: var(--mono);
+    word-break: break-word;
+  }
+  .hl7table-wrap td.copy {
+    width: 1%;
+    white-space: nowrap;
+    text-align: right;
+  }
+  .hl7table-wrap td.copy button {
+    padding: 5px 10px;
+    font-size: 11px;
+    margin: 0;
+  }
+  .hl7table-wrap td.copy button.copied {
+    color: var(--ok);
+    border-color: rgba(143, 191, 154, 0.45);
+  }
+  .hl7table-empty {
+    margin: 0;
+    padding: 16px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  #dcmPanel {
+    margin-top: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg-elev);
+    padding: 10px 12px;
+  }
+  #dcmPanel summary {
+    cursor: pointer;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+  #dcmPanel[open] summary { margin-bottom: 8px; }
+  #dcmTagWrap { max-height: 420px; }
+  #dcmTagWrap td.tag-name { color: var(--muted); width: 28%; }
+  #dcmTagWrap td.tag-val { padding: 4px 6px; }
+  #dcmTagWrap td.tag-val input {
+    width: 100%;
+    margin: 0;
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+  #dcmTagWrap td.tag-vr {
+    font-family: var(--mono);
+    color: var(--faint);
+    width: 1%;
+    white-space: nowrap;
+  }
+  .dcm-actions { margin-top: 0; }
+  .dcm-send-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px 16px;
+    margin-top: 14px;
+  }
+  .dcm-send-row .field {
+    width: 140px;
+  }
+  .dcm-send-row .field input[type=number] {
+    font-family: var(--mono);
+  }
+  .dcm-send-row .dcm-actions { margin-top: 0; }
+
+  @media (max-width: 720px) {
+    .app { width: calc(100% - 20px); padding: 16px 0 40px; }
+    .topbar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 14px;
+    }
+    nav { width: 100%; }
+    nav a { flex: 1; text-align: center; }
+    .conn-grid, .grid { grid-template-columns: 1fr; gap: 14px; }
+    .sbbar { flex-direction: column; }
+    .sbbar select { width: 100%; min-width: 0; }
+    fieldset, .panel { padding: 14px; }
+    input[type=text], input[type=password], input[type=number], textarea, select { font-size: 16px; }
+    th, td { padding: 8px 4px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">HL7 · DICOM · Healthcare API</span>
+    <h1>GCP Healthcare Sender</h1>
+    <p>Send HL7 v2 to GCP Healthcare, Mirth, or any HTTP endpoint, and DICOM to a Healthcare API store.</p>
+  </div>
+  <nav>
+    <a href="#home" id="navHome">Send</a>
+    <a href="#settings" id="navSettings">Settings</a>
+  </nav>
+</header>
+
+<!-- ===================== HOME ===================== -->
+<section id="pageHome">
+  <fieldset>
+    <legend>Connection</legend>
+    <div class="conn-grid">
+      <div class="field" id="saField">
+        <label for="saSelect">Service account</label>
+        <select id="saSelect"></select>
+        <div class="field-meta">
+          <div class="muted" id="saStatus"></div>
+          <div class="actions">
+            <button id="loadKey" class="ghost" hidden>Load key</button>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="targetSelect">Target</label>
+        <select id="targetSelect"></select>
+        <div class="field-meta">
+          <div class="muted" id="targetInfo"></div>
+        </div>
+      </div>
+    </div>
+    <div class="empty" id="homeEmpty" hidden></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>HL7 v2 message</legend>
+    <label for="hl7Type">Message type</label>
+    <select id="hl7Type"></select>
+    <p class="muted" id="hl7Note"></p>
+    <div class="autobar">
+      <span>Generate new values on send</span>
+      <label title="PID-3 identifiers, PID-5 name, PID-7 birth date, PID-8 sex, PID-18 account, PV1-19 visit number, PV1-44/45 visit times, MRG-1, and the family name in NK1-2 and guarantor/insured names"><input type="checkbox" id="autoPatient"> New patient</label>
+      <label title="ORC-2/OBR-2 placer and ORC-3/OBR-3 filler order numbers, OBR-18 accession number, order and observation times, TQ1 start, SPM specimen ID and collection time, ZDS-1 Study Instance UID"><input type="checkbox" id="autoOrder"> New order</label>
+      <label title="OBR-22 report time, OBX-14 observation times, and new numeric OBX-5 values within the OBX-7 reference range"><input type="checkbox" id="autoResult"> New result</label>
+    </div>
+    <p class="muted">Checked options regenerate on Send HL7 or Reset Sample. After a send, the editor shows what was transmitted. Message ID (MSH-10) and timestamps (MSH-7, EVN-2) renew automatically.</p>
+    <label for="hl7">Message body</label>
+    <textarea id="hl7" spellcheck="false"></textarea>
+    <div class="viewer-tabs">
+      <div class="viewer-tabbar" role="tablist" aria-label="Message inspectors">
+        <button type="button" role="tab" id="tabFieldView" class="active" aria-selected="true" aria-controls="panelFieldView">Field viewer</button>
+        <button type="button" role="tab" id="tabTableView" aria-selected="false" aria-controls="panelTableView">Table view</button>
+      </div>
+      <p class="viewer-hint" id="viewerHint">Hover a segment, field, or component</p>
+      <div class="viewer-panel" id="panelFieldView" role="tabpanel" aria-labelledby="tabFieldView">
+        <div id="hl7view" class="hl7view"></div>
+      </div>
+      <div class="viewer-panel" id="panelTableView" role="tabpanel" aria-labelledby="tabTableView" hidden>
+        <div class="hl7table-wrap" id="hl7tableWrap"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="sendHl7" class="primary">Send HL7</button>
+      <button id="resetHl7" class="ghost">Reset sample</button>
+    </div>
+    <details id="segBrowser">
+      <summary>Segment browser</summary>
+      <p class="muted">Search by segment code, name, field name, or description, then add it to the message. A segment can be added only if it belongs to this message type and, when limited to one occurrence, is not already present.</p>
+      <div class="sbbar">
+        <input type="text" id="sbSearch" placeholder="e.g. allergy, NK1, insurance, PID-5" autocomplete="off">
+        <select id="sbMode">
+          <option value="auto">Insert at the suggested position</option>
+          <option value="cursor">Insert after the line with the text cursor</option>
+          <option value="end">Insert at the end</option>
+        </select>
+      </div>
+      <p class="muted" id="sbContext"></p>
+      <p class="muted" id="sbStatus"></p>
+      <div id="sbResults"></div>
+    </details>
+  </fieldset>
+
+  <fieldset>
+    <legend>DICOM study</legend>
+    <p class="muted">Select a sample .dcm once; tags are stored in this browser. Patient demographics follow the HL7 message. Generate assigns new study/series/instance UIDs and dates while keeping those demographics.</p>
+    <input type="file" id="dcmPick" accept=".dcm,application/dicom" hidden>
+    <div class="actions" style="margin-top:0">
+      <button type="button" id="loadDicom" class="ghost">Select DICOM file…</button>
+      <button type="button" id="genDicom" class="ghost" hidden>Generate new DICOM</button>
+      <button type="button" id="syncDicomPatient" class="ghost" hidden>Sync patient from HL7</button>
+      <button type="button" id="clearDicom" class="ghost" hidden>Clear stored DICOM</button>
+    </div>
+    <p class="muted" id="dcmStatus"></p>
+    <details id="dcmPanel" hidden>
+      <summary>DICOM tags (<span id="dcmTagCount">0</span>)</summary>
+      <div class="hl7table-wrap" id="dcmTagWrap"></div>
+    </details>
+    <div class="dcm-send-row">
+      <div class="field">
+        <label for="dcmCount">Instances to send</label>
+        <input type="number" id="dcmCount" min="1" max="100" value="1" step="1" title="Number of DICOM instances to generate and upload">
+      </div>
+      <div class="actions dcm-actions">
+        <button type="button" id="sendDicom" class="primary">Generate &amp; send</button>
+      </div>
+    </div>
+    <p class="muted">Each send builds that many instances in one study/series (shared Study/Series UIDs, unique SOP Instance UID and Instance Number), with patient demographics from the HL7 message.</p>
+  </fieldset>
+
+  <div class="panel">
+    <div class="log-head">
+      <h2>Activity log <span class="meta">retained for 3 days</span></h2>
+      <button id="clearLog" class="ghost">Clear</button>
+    </div>
+    <pre id="log"></pre>
+  </div>
+</section>
+
+<!-- ===================== SETTINGS ===================== -->
+<section id="pageSettings" hidden>
+  <p class="warn">Use dedicated test service accounts with minimal roles and synthetic data only. Keys are read into memory in this tab and are only sent to Google’s token endpoint. Keys added from a file remember their location (Chrome/Edge). Keys added through Import are stored in this browser’s localStorage.</p>
+
+  <fieldset>
+    <legend>Service account keys</legend>
+    <div class="fieldset-toolbar">
+      <button id="addKey" class="primary">Add key file…</button>
+    </div>
+    <div id="saList"></div>
+    <p class="muted" id="fsaNote"></p>
+  </fieldset>
+
+  <fieldset>
+    <legend id="targetFormTitle">Add target</legend>
+    <div class="grid">
+      <div class="field full">
+        <label for="tName">Name (shown in the Send dropdown)</label>
+        <input type="text" id="tName" placeholder="e.g. Dev – us-central1 or Mirth local">
+      </div>
+      <div class="field full">
+        <label for="tKind">Target type</label>
+        <select id="tKind">
+          <option value="gcp">GCP Healthcare API</option>
+          <option value="endpoint">HTTP endpoint (Mirth / IP and port)</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid" id="gcpFields">
+      <div class="field">
+        <label for="tProject">Project ID</label>
+        <input type="text" id="tProject">
+      </div>
+      <div class="field">
+        <label for="tLocation">Location</label>
+        <input type="text" id="tLocation" placeholder="e.g. us-central1">
+      </div>
+      <div class="field full">
+        <label for="tDataset">Dataset</label>
+        <input type="text" id="tDataset">
+      </div>
+      <div class="field">
+        <label for="tHl7">HL7v2 store</label>
+        <input type="text" id="tHl7">
+      </div>
+      <div class="field">
+        <label for="tDicom">DICOM store</label>
+        <input type="text" id="tDicom">
+      </div>
+    </div>
+    <div class="grid" id="endpointFields" hidden>
+      <div class="field">
+        <label for="tHost">Host / IP</label>
+        <input type="text" id="tHost" placeholder="127.0.0.1" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="tPort">Port</label>
+        <input type="text" id="tPort" placeholder="8081" inputmode="numeric" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="tScheme">Scheme</label>
+        <select id="tScheme">
+          <option value="http">http</option>
+          <option value="https">https</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="tPath">Path</label>
+        <input type="text" id="tPath" placeholder="/" value="/">
+      </div>
+      <div class="field full">
+        <label for="tContentType">Content-Type</label>
+        <input type="text" id="tContentType" value="application/hl7-v2" placeholder="application/hl7-v2">
+      </div>
+      <div class="field full">
+        <label class="check-row" style="margin-top:4px"><input type="checkbox" id="tMllpWrap"> Wrap body in MLLP envelope (VT … FS CR)</label>
+      </div>
+    </div>
+    <p class="muted" id="endpointNote" hidden>Browsers cannot open raw TCP/MLLP sockets. Point this at a Mirth <b>HTTP Listener</b> (or any HTTP HL7 receiver) on the host and port. Enable CORS on that channel if the page is served from another origin.</p>
+    <div class="form-actions">
+      <button id="saveTarget" class="primary">Save target</button>
+      <button id="cancelTarget" class="ghost" hidden>Cancel edit</button>
+    </div>
+    <div id="targetList"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Export / import</legend>
+    <label for="bkPass">Passphrase (optional)</label>
+    <input type="password" id="bkPass" autocomplete="new-password" placeholder="Encrypts export · decrypts on import">
+    <label class="check-row"><input type="checkbox" id="bkKeys" checked> Include service account keys (contains private keys)</label>
+    <div class="actions">
+      <button id="exportCfg" class="primary">Export all…</button>
+      <button id="importCfg" class="ghost">Import…</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <p class="muted" id="bkStatus"></p>
+    <p class="warn">An export that includes keys lets whoever holds the file act as those service accounts. Use a passphrase, share it only through a secure channel, and prefer test accounts with minimal roles. Importing merges into existing data; matching IDs are updated.</p>
+  </fieldset>
+</section>
+
+</div>
+
+<script src="https://unpkg.com/dcmjs"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Log: shown in the page and saved in IndexedDB; entries older than 3 days are purged at startup
+const LOG_TTL_MS = 3 * 24 * 60 * 60 * 1000;
+let lastLogTs = 0;
+function appendLogLine(ts, text) {
+  const el = $('log');
+  const line = `[${new Date(ts).toLocaleString()}] ${text}\n`;
+  el.textContent = line + el.textContent; // newest first
+  el.scrollTop = 0;
+}
+const log = (...a) => {
+  const text = a.map(x => typeof x === 'string' ? x : JSON.stringify(x, null, 2)).join(' ');
+  const ts = lastLogTs = Math.max(Date.now(), lastLogTs + 1); // ts is the key, so keep it unique
+  appendLogLine(ts, text);
+  dbReq('logs', 'readwrite', s => s.put({ ts, text })).catch(() => {});
+};
+async function initLogs() {
+  try {
+    await dbReq('logs', 'readwrite', s => { s.delete(IDBKeyRange.upperBound(Date.now() - LOG_TTL_MS)); });
+    const all = await dbReq('logs', 'readonly', s => s.getAll());
+    // IndexedDB getAll is ascending by key; show newest first
+    $('log').textContent = [...all].reverse().map(e => `[${new Date(e.ts).toLocaleString()}] ${e.text}`).join('\n') + (all.length ? '\n' : '');
+    $('log').scrollTop = 0;
+    if (all.length) lastLogTs = Math.max(lastLogTs, all[all.length - 1].ts);
+  } catch {}
+}
+$('clearLog').onclick = async () => {
+  if (!confirm('Clear the saved log?')) return;
+  $('log').textContent = '';
+  await dbReq('logs', 'readwrite', s => { s.clear(); }).catch(() => {});
+};
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+
+// =====================================================
+//  Storage
+// =====================================================
+// Targets + selections: localStorage.  Service-account file handles: IndexedDB.
+const getTargets = () => { try { return JSON.parse(localStorage.getItem('gcp.targets') || '[]'); } catch { return []; } };
+const setTargets = t => localStorage.setItem('gcp.targets', JSON.stringify(t));
+
+function idb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('gcp-sender-v2', 3);
+    r.onupgradeneeded = () => {
+      const db = r.result;
+      for (const [name, opts] of [['sa', { keyPath: 'id' }], ['hl7', { keyPath: 'type' }], ['logs', { keyPath: 'ts' }], ['dicom', { keyPath: 'id' }]])
+        if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, opts);
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+// Runs fn(objectStore) in one transaction and resolves with the returned request's result
+async function dbReq(store, mode, fn) {
+  const db = await idb();
+  return new Promise((res, rej) => {
+    const t = db.transaction(store, mode);
+    const req = fn(t.objectStore(store));
+    t.oncomplete = () => res(req ? req.result : undefined);
+    t.onerror = t.onabort = () => rej(t.error);
+  });
+}
+async function saPersisted() { const db = await idb(); return new Promise((res, rej) => { const q = db.transaction('sa').objectStore('sa').getAll(); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function saPut(rec) { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction('sa', 'readwrite'); t.objectStore('sa').put(rec); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+async function saDel(id) { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction('sa', 'readwrite'); t.objectStore('sa').delete(id); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+
+const sessionSA = new Map();   // keys picked without the File System Access API (not persisted)
+const loadedKeys = new Map();  // id -> parsed key JSON (memory only)
+const tokens = new Map();      // id -> { token, exp }
+
+// Keys added through Import are stored (with their contents) in localStorage
+const getImported = () => { try { return JSON.parse(localStorage.getItem('gcp.importedKeys') || '[]'); } catch { return []; } };
+const setImported = a => localStorage.setItem('gcp.importedKeys', JSON.stringify(a));
+
+async function allSA() {
+  const persisted = await saPersisted().catch(() => []);
+  const session = [...sessionSA.values()].map(({ json, ...rest }) => rest);
+  const imported = getImported().map(({ json, ...rest }) => ({ ...rest, imported: true }));
+  const byId = new Map();
+  [...persisted, ...session, ...imported].forEach(r => byId.set(r.id, r)); // later sources win
+  return [...byId.values()].sort((a, b) => a.email.localeCompare(b.email));
+}
+
+// =====================================================
+//  Service account keys
+// =====================================================
+function validateKey(j) {
+  if (j.type !== 'service_account' || !j.private_key || !j.client_email) throw new Error('Not a service account key file');
+}
+
+async function addKeyFile() {
+  try {
+    if (window.showOpenFilePicker) {
+      const handles = await showOpenFilePicker({ multiple: true, types: [{ description: 'Service account key', accept: { 'application/json': ['.json'] } }] });
+      for (const handle of handles) {
+        const json = JSON.parse(await (await handle.getFile()).text());
+        validateKey(json);
+        const id = json.client_email + '|' + (json.private_key_id || '');
+        await saPut({ id, email: json.client_email, projectId: json.project_id || '', fileName: handle.name, handle });
+        loadedKeys.set(id, json); tokens.delete(id);
+      }
+    } else {
+      // Fallback (Firefox/Safari): the key stays in memory for this tab only
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json'; inp.multiple = true;
+      inp.onchange = async () => {
+        for (const f of inp.files) {
+          try {
+            const json = JSON.parse(await f.text()); validateKey(json);
+            const id = json.client_email + '|' + (json.private_key_id || '');
+            sessionSA.set(id, { id, email: json.client_email, projectId: json.project_id || '', fileName: f.name, sessionOnly: true, json });
+            loadedKeys.set(id, json); tokens.delete(id);
+          } catch (e) { alert(`${f.name}: ${e.message}`); }
+        }
+        refreshSettings();
+      };
+      inp.click();
+      return;
+    }
+    refreshSettings();
+  } catch (e) { if (e.name !== 'AbortError') alert(e.message); }
+}
+
+async function removeKey(id) {
+  if (!confirm('Remove this service account? A key file on disk is not touched; an imported key is deleted from this browser.')) return;
+  await saDel(id); sessionSA.delete(id); loadedKeys.delete(id); tokens.delete(id);
+  setImported(getImported().filter(r => r.id !== id));
+  if (localStorage.getItem('gcp.selSA') === id) localStorage.removeItem('gcp.selSA');
+  refreshSettings();
+}
+
+// Reads the key file for a saved service account. Needs a user gesture the first time in a
+// session, because the browser asks for read permission on the stored file handle.
+async function ensureKey(id) {
+  if (loadedKeys.has(id)) return loadedKeys.get(id);
+  const imp = getImported().find(r => r.id === id);
+  if (imp) { validateKey(imp.json); loadedKeys.set(id, imp.json); return imp.json; }
+  const s = sessionSA.get(id);
+  if (s) { loadedKeys.set(id, s.json); return s.json; }
+  const rec = (await saPersisted()).find(r => r.id === id);
+  if (!rec) throw new Error('Service account not found. Add it in Settings.');
+  let perm = await rec.handle.queryPermission({ mode: 'read' });
+  if (perm !== 'granted') perm = await rec.handle.requestPermission({ mode: 'read' });
+  if (perm !== 'granted') throw new Error('Permission to read the key file was denied');
+  const json = JSON.parse(await (await rec.handle.getFile()).text());
+  validateKey(json);
+  loadedKeys.set(id, json);
+  return json;
+}
+
+async function silentLoad(id) {
+  if (loadedKeys.has(id) || sessionSA.has(id) || getImported().some(r => r.id === id)) return ensureKey(id);
+  const rec = (await saPersisted()).find(r => r.id === id);
+  if (rec && (await rec.handle.queryPermission({ mode: 'read' })) === 'granted') return ensureKey(id);
+}
+
+async function refreshSettings() {
+  $('fsaNote').textContent = window.showOpenFilePicker ? '' : 'This browser cannot remember file locations. Keys you add stay available only until the tab is closed. Use Chrome or Edge for persistence.';
+  const list = await allSA();
+  $('saList').innerHTML = list.length
+    ? `<table><tr><th>Service account</th><th>Project</th><th>File</th><th></th></tr>${list.map(s =>
+        `<tr><td>${esc(s.email)}${s.sessionOnly ? ' <i>(this session only)</i>' : ''}${s.imported ? ' <i>(imported, stored in browser)</i>' : ''}</td><td>${esc(s.projectId)}</td><td>${esc(s.fileName)}</td><td><button data-rm="${esc(s.id)}">Remove</button></td></tr>`).join('')}</table>`
+    : '<p class="empty">No service account keys yet. Click “Add key file…”.</p>';
+  renderTargetList();
+}
+$('saList').addEventListener('click', e => { const id = e.target.dataset.rm; if (id) removeKey(id); });
+$('addKey').onclick = addKeyFile;
+
+// =====================================================
+//  Targets
+// =====================================================
+let editingTarget = null;
+const isEndpoint = t => t && t.kind === 'endpoint';
+const endpointUrl = t => {
+  const path = !t.path || t.path === '' ? '/' : (t.path.startsWith('/') ? t.path : '/' + t.path);
+  return `${t.scheme || 'http'}://${t.host}:${t.port}${path}`;
+};
+const targetSummary = t => {
+  if (!t) return '';
+  if (isEndpoint(t)) return `${endpointUrl(t)} · HTTP HL7${t.mllpWrap ? ' · MLLP-wrapped' : ''}`;
+  return `${t.project} / ${t.location} / ${t.dataset}  ·  HL7: ${t.hl7Store || '—'}  ·  DICOM: ${t.dicomStore || '—'}`;
+};
+
+function normalizeTarget(raw) {
+  const id = String(raw.id || uid());
+  const name = String(raw.name ?? '').trim();
+  if (raw.kind === 'endpoint' || (!raw.project && raw.host)) {
+    const port = String(raw.port ?? '').trim();
+    const host = String(raw.host ?? '').trim();
+    const path = String(raw.path ?? '/').trim() || '/';
+    const contentType = String(raw.contentType ?? 'application/hl7-v2').trim() || 'application/hl7-v2';
+    const scheme = raw.scheme === 'https' ? 'https' : 'http';
+    if (!name || !host || !/^\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535) return null;
+    return { id, kind: 'endpoint', name, host, port, scheme, path, contentType, mllpWrap: !!raw.mllpWrap };
+  }
+  const t = {
+    id, kind: 'gcp', name,
+    project: String(raw.project ?? '').trim(),
+    location: String(raw.location ?? '').trim(),
+    dataset: String(raw.dataset ?? '').trim(),
+    hl7Store: String(raw.hl7Store ?? '').trim(),
+    dicomStore: String(raw.dicomStore ?? '').trim(),
+  };
+  if (!t.name || !t.project || !t.location || !t.dataset || (!t.hl7Store && !t.dicomStore)) return null;
+  return t;
+}
+
+function syncTargetKindFields() {
+  const endpoint = $('tKind').value === 'endpoint';
+  $('gcpFields').hidden = endpoint;
+  $('endpointFields').hidden = !endpoint;
+  $('endpointNote').hidden = !endpoint;
+}
+
+function fillTargetForm(t) {
+  $('tName').value = t?.name || '';
+  $('tKind').value = isEndpoint(t) ? 'endpoint' : 'gcp';
+  $('tProject').value = t?.project || '';
+  $('tLocation').value = t?.location || '';
+  $('tDataset').value = t?.dataset || '';
+  $('tHl7').value = t?.hl7Store || '';
+  $('tDicom').value = t?.dicomStore || '';
+  $('tHost').value = t?.host || '';
+  $('tPort').value = t?.port || '';
+  $('tScheme').value = t?.scheme === 'https' ? 'https' : 'http';
+  $('tPath').value = t?.path || '/';
+  $('tContentType').value = t?.contentType || 'application/hl7-v2';
+  $('tMllpWrap').checked = !!t?.mllpWrap;
+  syncTargetKindFields();
+}
+
+function readTargetForm() {
+  const name = $('tName').value.trim();
+  if (!name) { alert('Name is required.'); return null; }
+  if ($('tKind').value === 'endpoint') {
+    return normalizeTarget({
+      kind: 'endpoint', name,
+      host: $('tHost').value, port: $('tPort').value, scheme: $('tScheme').value,
+      path: $('tPath').value, contentType: $('tContentType').value, mllpWrap: $('tMllpWrap').checked,
+    }) || (alert('Host and a valid port (1–65535) are required for an HTTP endpoint.'), null);
+  }
+  return normalizeTarget({
+    kind: 'gcp', name,
+    project: $('tProject').value, location: $('tLocation').value, dataset: $('tDataset').value,
+    hl7Store: $('tHl7').value, dicomStore: $('tDicom').value,
+  }) || (alert('Name, project, location, dataset, and at least one of HL7v2 store or DICOM store are required.'), null);
+}
+
+function renderTargetList() {
+  const t = getTargets();
+  $('targetList').innerHTML = t.length
+    ? `<table><tr><th>Name</th><th>Type</th><th>Destination</th><th></th></tr>${t.map(x => {
+        const type = isEndpoint(x) ? 'HTTP endpoint' : 'GCP';
+        const dest = isEndpoint(x)
+          ? esc(endpointUrl(x))
+          : `${esc(x.project)} / ${esc(x.location)} / ${esc(x.dataset)} · HL7: ${esc(x.hl7Store || '—')} · DICOM: ${esc(x.dicomStore || '—')}`;
+        return `<tr><td>${esc(x.name)}</td><td>${type}</td><td>${dest}</td><td><button data-edit="${x.id}">Edit</button><button data-del="${x.id}">Delete</button></td></tr>`;
+      }).join('')}</table>`
+    : '<p class="empty">No targets yet. Fill the form above and save.</p>';
+}
+
+function resetTargetForm() {
+  editingTarget = null;
+  fillTargetForm(null);
+  $('tKind').value = 'gcp';
+  syncTargetKindFields();
+  $('targetFormTitle').textContent = 'Add target';
+  $('saveTarget').textContent = 'Save target';
+  $('cancelTarget').hidden = true;
+}
+
+$('tKind').onchange = syncTargetKindFields;
+$('saveTarget').onclick = () => {
+  const v = readTargetForm(); if (!v) return;
+  const list = getTargets();
+  if (editingTarget) { const i = list.findIndex(x => x.id === editingTarget); if (i >= 0) list[i] = { ...v, id: editingTarget }; }
+  else list.push({ ...v, id: uid() });
+  setTargets(list);
+  resetTargetForm(); renderTargetList();
+};
+$('cancelTarget').onclick = resetTargetForm;
+$('targetList').addEventListener('click', e => {
+  const list = getTargets();
+  if (e.target.dataset.edit) {
+    const t = list.find(x => x.id === e.target.dataset.edit); if (!t) return;
+    editingTarget = t.id;
+    fillTargetForm(t);
+    $('targetFormTitle').textContent = 'Edit target';
+    $('saveTarget').textContent = 'Update target';
+    $('cancelTarget').hidden = false;
+    $('tName').focus();
+  } else if (e.target.dataset.del) {
+    if (!confirm('Delete this target?')) return;
+    setTargets(list.filter(x => x.id !== e.target.dataset.del));
+    if (localStorage.getItem('gcp.selTarget') === e.target.dataset.del) localStorage.removeItem('gcp.selTarget');
+    if (editingTarget === e.target.dataset.del) resetTargetForm();
+    renderTargetList();
+  }
+});
+resetTargetForm();
+
+// =====================================================
+//  Export / import
+// =====================================================
+const APP = 'gcp-healthcare-sender';
+const toB64 = buf => { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
+const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+async function deriveAesKey(pass, salt, iterations) {
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function encryptPayload(obj, pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iterations = 250000;
+  const key = await deriveAesKey(pass, salt, iterations);
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+  return { app: APP, version: 1, encrypted: true, kdf: 'PBKDF2-SHA256', iterations, salt: toB64(salt), iv: toB64(iv), data: toB64(ct) };
+}
+async function decryptPayload(file, pass) {
+  try {
+    const key = await deriveAesKey(pass, fromB64(file.salt), file.iterations);
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(file.iv) }, key, fromB64(file.data));
+    return JSON.parse(new TextDecoder().decode(pt));
+  } catch { throw new Error('Wrong passphrase or corrupted file'); }
+}
+
+function downloadJson(name, obj) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+async function exportConfig() {
+  const status = $('bkStatus'); status.textContent = '';
+  try {
+    const targets = getTargets();
+    const pass = $('bkPass').value;
+    const serviceAccounts = [], skipped = [];
+    if ($('bkKeys').checked) {
+      for (const s of await allSA()) {
+        try { serviceAccounts.push({ id: s.id, email: s.email, projectId: s.projectId, fileName: s.fileName, key: await ensureKey(s.id) }); }
+        catch { skipped.push(s.email); }
+      }
+      if (serviceAccounts.length && !pass && !confirm('This file will contain PRIVATE KEYS in plain text. Continue without a passphrase?')) return;
+    }
+    if (!targets.length && !serviceAccounts.length) { status.textContent = 'Nothing to export.'; return; }
+    const payload = { app: APP, version: 1, exportedAt: new Date().toISOString(), targets, serviceAccounts };
+    const out = pass ? await encryptPayload(payload, pass) : payload;
+    downloadJson(`gcp-sender-config-${new Date().toISOString().slice(0, 10)}${pass ? '.encrypted' : ''}.json`, out);
+    status.textContent = `Exported ${targets.length} target(s) and ${serviceAccounts.length} key(s).` +
+      (skipped.length ? ` Skipped (could not read key file): ${skipped.join(', ')}. Open Home, select each one, click “Load key”, then export again.` : '');
+  } catch (e) { status.textContent = 'Export failed: ' + e.message; }
+}
+
+async function importConfig(file) {
+  const status = $('bkStatus'); status.textContent = '';
+  try {
+    let data = JSON.parse(await file.text());
+    if (data.encrypted) {
+      const pass = $('bkPass').value;
+      if (!pass) throw new Error('This file is encrypted. Enter the passphrase above and import again.');
+      data = await decryptPayload(data, pass);
+    }
+    if (data.app !== APP || data.version !== 1) throw new Error('Not a GCP Healthcare Sender export file');
+
+    // Targets: upsert by id (GCP or HTTP endpoint)
+    const targets = getTargets(); let tNew = 0, tUpd = 0, tBad = 0;
+    for (const raw of Array.isArray(data.targets) ? data.targets : []) {
+      const t = normalizeTarget(raw);
+      if (!t) { tBad++; continue; }
+      const i = targets.findIndex(x => x.id === t.id);
+      if (i >= 0) { targets[i] = t; tUpd++; } else { targets.push(t); tNew++; }
+    }
+    setTargets(targets);
+
+    // Service account keys: upsert by id into the browser-stored list
+    const imported = getImported(); let kNew = 0, kUpd = 0, kBad = 0;
+    for (const raw of Array.isArray(data.serviceAccounts) ? data.serviceAccounts : []) {
+      try {
+        const json = raw.key; validateKey(json);
+        const id = json.client_email + '|' + (json.private_key_id || '');
+        const rec = { id, email: json.client_email, projectId: json.project_id || '', fileName: String(raw.fileName || 'imported'), json };
+        const i = imported.findIndex(x => x.id === id);
+        if (i >= 0) { imported[i] = rec; kUpd++; } else { imported.push(rec); kNew++; }
+        loadedKeys.delete(id); tokens.delete(id);
+      } catch { kBad++; }
+    }
+    setImported(imported);
+
+    status.textContent = `Imported ${tNew} new and ${tUpd} updated target(s), ${kNew} new and ${kUpd} updated key(s).` +
+      (tBad || kBad ? ` Skipped ${tBad} invalid target(s) and ${kBad} invalid key(s).` : '');
+    await refreshSettings();
+  } catch (e) { status.textContent = 'Import failed: ' + e.message; }
+}
+
+$('exportCfg').onclick = exportConfig;
+$('importCfg').onclick = () => $('importFile').click();
+$('importFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) await importConfig(f); };
+
+// =====================================================
+//  Home: dropdowns
+// =====================================================
+async function refreshHome() {
+  const sas = await allSA();
+  const targets = getTargets().map(t => normalizeTarget(t) || t);
+
+  const selSA = sas.some(s => s.id === localStorage.getItem('gcp.selSA')) ? localStorage.getItem('gcp.selSA') : (sas[0]?.id || '');
+  const selT = targets.some(t => t.id === localStorage.getItem('gcp.selTarget')) ? localStorage.getItem('gcp.selTarget') : (targets[0]?.id || '');
+  if (selSA) localStorage.setItem('gcp.selSA', selSA);
+  if (selT) localStorage.setItem('gcp.selTarget', selT);
+
+  $('saSelect').innerHTML = sas.length ? sas.map(s => `<option value="${esc(s.id)}" ${s.id === selSA ? 'selected' : ''}>${esc(s.email)}${s.projectId ? ' (' + esc(s.projectId) + ')' : ''}</option>`).join('') : '<option value="">No service accounts</option>';
+  $('targetSelect').innerHTML = targets.length
+    ? targets.map(t => `<option value="${t.id}" ${t.id === selT ? 'selected' : ''}>${esc(t.name)}${isEndpoint(t) ? ' (HTTP)' : ''}</option>`).join('')
+    : '<option value="">No targets</option>';
+
+  const t = targets.find(x => x.id === selT);
+  const needsSa = !isEndpoint(t);
+  $('saField').hidden = !needsSa && !!t;
+
+  const missing = [];
+  if (!targets.length) missing.push('a target');
+  else if (needsSa && !sas.length) missing.push('a service account key');
+  $('homeEmpty').hidden = !missing.length;
+  $('homeEmpty').innerHTML = missing.length ? `Add ${missing.join(' and ')} in <a href="#settings">Settings</a> to get started.` : '';
+
+  $('targetInfo').textContent = targetSummary(t);
+  await updateKeyStatus();
+}
+
+async function updateKeyStatus() {
+  const id = $('saSelect').value;
+  if (!id) { $('saStatus').textContent = ''; $('saStatus').className = 'muted'; $('loadKey').hidden = true; return; }
+  try { await silentLoad(id); } catch {}
+  const ok = loadedKeys.has(id);
+  $('saStatus').className = 'muted ' + (ok ? 'status-ok' : 'status-pending');
+  $('saStatus').textContent = ok ? 'Key loaded and ready.' : 'Key not read yet. Load it here, or the browser will ask when you send.';
+  $('loadKey').hidden = ok;
+}
+
+$('saSelect').onchange = () => { localStorage.setItem('gcp.selSA', $('saSelect').value); updateKeyStatus(); };
+$('targetSelect').onchange = () => { localStorage.setItem('gcp.selTarget', $('targetSelect').value); refreshHome(); };
+$('loadKey').onclick = async () => { try { await ensureKey($('saSelect').value); } catch (e) { log('ERROR', e.message); } updateKeyStatus(); };
+
+function currentTarget() {
+  const t = getTargets().find(x => x.id === $('targetSelect').value);
+  if (!t) throw new Error('Select a target (add one in Settings)');
+  return t;
+}
+const base = t => `https://healthcare.googleapis.com/v1/projects/${encodeURIComponent(t.project)}/locations/${encodeURIComponent(t.location)}/datasets/${encodeURIComponent(t.dataset)}`;
+
+// =====================================================
+//  JWT + token exchange
+// =====================================================
+const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const utf8 = s => new TextEncoder().encode(s);
+
+async function getToken(saId) {
+  if (!saId) throw new Error('Select a service account (add one in Settings)');
+  const cached = tokens.get(saId);
+  if (cached && cached.exp > Date.now() + 60000) return cached.token;
+
+  const sa = await ensureKey(saId);
+  const now = Math.floor(Date.now() / 1000);
+  const aud = sa.token_uri || 'https://oauth2.googleapis.com/token';
+  const header = b64url(utf8(JSON.stringify({ alg: 'RS256', typ: 'JWT' })));
+  const claims = b64url(utf8(JSON.stringify({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/cloud-platform', aud, iat: now, exp: now + 3600 })));
+  const pem = sa.private_key.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+  const der = Uint8Array.from(atob(pem), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('pkcs8', der, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, utf8(`${header}.${claims}`));
+
+  const r = await fetch(aud, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${header}.${claims}.${b64url(sig)}` }),
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error('Token error: ' + JSON.stringify(j));
+  tokens.set(saId, { token: j.access_token, exp: Date.now() + j.expires_in * 1000 });
+  updateKeyStatus();
+  return j.access_token;
+}
+
+// =====================================================
+//  Send HL7
+// =====================================================
+const mllpFrame = msg => '\x0b' + msg + '\x1c\x0d';
+
+async function sendHl7ToGcp(t, msg, auto) {
+  if (!t.hl7Store) throw new Error(`Target "${t.name}" has no HL7v2 store`);
+  const token = await getToken($('saSelect').value);
+  const r = await fetch(`${base(t)}/hl7V2Stores/${encodeURIComponent(t.hl7Store)}/messages`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: { data: btoa(msg) } }),
+  });
+  let body;
+  try { body = await r.json(); } catch { body = await r.text(); }
+  log(`HL7 ${$('hl7Type').value} → ${t.name}${auto.any ? ` (${auto.labels.join(', ')})` : ''}`, r.status, body);
+}
+
+async function sendHl7ToEndpoint(t, msg, auto) {
+  const url = endpointUrl(t);
+  const body = t.mllpWrap ? mllpFrame(msg) : msg;
+  let r;
+  try {
+    r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': t.contentType || 'application/hl7-v2' },
+      body,
+    });
+  } catch (e) {
+    throw new Error(`Could not reach ${url}. Check host/port, that the listener is running, and CORS if the page origin differs. (${e.message})`);
+  }
+  const text = await r.text();
+  log(`HL7 ${$('hl7Type').value} → ${t.name} (${url})${auto.any ? ` (${auto.labels.join(', ')})` : ''}`, r.status, text || '(empty body)');
+}
+
+$('sendHl7').onclick = async () => {
+  try {
+    const t = normalizeTarget(currentTarget()) || currentTarget();
+    const auto = autoOptions();
+    if (auto.any) { $('hl7').value = applyAutoValues($('hl7').value, auto); renderHl7(); }
+    const msg = $('hl7').value.replace(/\r?\n/g, '\r'); // HL7 segments are separated by \r
+    // Remember this content as the last sent message for the selected type
+    await dbReq('hl7', 'readwrite', s => s.put({ type: $('hl7Type').value, content: $('hl7').value, updatedAt: Date.now() })).catch(() => {});
+    if (isEndpoint(t)) await sendHl7ToEndpoint(t, msg, auto);
+    else await sendHl7ToGcp(t, msg, auto);
+  } catch (e) { log('ERROR', e.message); }
+};
+
+// =====================================================
+//  HL7 field viewer (hover to identify fields)
+// =====================================================
+const tip = document.createElement('div'); tip.id = 'tip'; document.body.appendChild(tip);
+const parseMap = s => Object.fromEntries(s.split(';').map(p => { const i = p.indexOf('='); return [p.slice(0, i), p.slice(i + 1)]; }));
+
+const SEG_DESC = {
+  MSH: 'Message Header', EVN: 'Event Type', PID: 'Patient Identification', PD1: 'Patient Additional Demographic',
+  PV1: 'Patient Visit', NK1: 'Next of Kin / Associated Parties', ORC: 'Common Order', OBR: 'Observation Request',
+  OBX: 'Observation / Result', MSA: 'Message Acknowledgment', AL1: 'Patient Allergy Information', DG1: 'Diagnosis',
+  MRG: 'Merge Patient Information', SFT: 'Software Segment', PV2: 'Patient Visit - Additional Information',
+  NTE: 'Notes and Comments', TQ1: 'Timing/Quantity', SPM: 'Specimen', PR1: 'Procedures', GT1: 'Guarantor',
+  IN1: 'Insurance', ERR: 'Error',
+};
+// Field names (HL7 v2.5). Only common fields are listed; others show as "not in dictionary".
+const SEGS = {
+  MSH: parseMap('1=Field Separator;2=Encoding Characters;3=Sending Application;4=Sending Facility;5=Receiving Application;6=Receiving Facility;7=Date/Time of Message;8=Security;9=Message Type;10=Message Control ID;11=Processing ID;12=Version ID;13=Sequence Number;14=Continuation Pointer;15=Accept Acknowledgment Type;16=Application Acknowledgment Type;17=Country Code;18=Character Set;19=Principal Language of Message'),
+  EVN: parseMap('1=Event Type Code;2=Recorded Date/Time;3=Date/Time Planned Event;4=Event Reason Code;5=Operator ID;6=Event Occurred;7=Event Facility'),
+  PID: parseMap('1=Set ID - PID;2=Patient ID;3=Patient Identifier List;4=Alternate Patient ID;5=Patient Name;6=Mother\'s Maiden Name;7=Date/Time of Birth;8=Administrative Sex;9=Patient Alias;10=Race;11=Patient Address;12=County Code;13=Phone Number - Home;14=Phone Number - Business;15=Primary Language;16=Marital Status;17=Religion;18=Patient Account Number;19=SSN Number;20=Driver\'s License Number;21=Mother\'s Identifier;22=Ethnic Group;23=Birth Place;24=Multiple Birth Indicator;25=Birth Order;26=Citizenship;27=Veterans Military Status;28=Nationality;29=Patient Death Date and Time;30=Patient Death Indicator'),
+  PD1: parseMap('1=Living Dependency;2=Living Arrangement;3=Patient Primary Facility;4=Patient Primary Care Provider'),
+  PV1: parseMap('1=Set ID - PV1;2=Patient Class;3=Assigned Patient Location;4=Admission Type;5=Preadmit Number;6=Prior Patient Location;7=Attending Doctor;8=Referring Doctor;9=Consulting Doctor;10=Hospital Service;11=Temporary Location;12=Preadmit Test Indicator;13=Re-admission Indicator;14=Admit Source;15=Ambulatory Status;16=VIP Indicator;17=Admitting Doctor;18=Patient Type;19=Visit Number;20=Financial Class;36=Discharge Disposition;39=Servicing Facility;44=Admit Date/Time;45=Discharge Date/Time'),
+  NK1: parseMap('1=Set ID - NK1;2=Name;3=Relationship;4=Address;5=Phone Number;6=Business Phone Number;7=Contact Role'),
+  ORC: parseMap('1=Order Control;2=Placer Order Number;3=Filler Order Number;4=Placer Group Number;5=Order Status;6=Response Flag;7=Quantity/Timing;8=Parent;9=Date/Time of Transaction;10=Entered By;11=Verified By;12=Ordering Provider'),
+  OBR: parseMap('1=Set ID - OBR;2=Placer Order Number;3=Filler Order Number;4=Universal Service Identifier;5=Priority;6=Requested Date/Time;7=Observation Date/Time;8=Observation End Date/Time;16=Ordering Provider;22=Results Rpt/Status Chng Date/Time;24=Diagnostic Serv Sect ID;25=Result Status'),
+  OBX: parseMap('1=Set ID - OBX;2=Value Type;3=Observation Identifier;4=Observation Sub-ID;5=Observation Value;6=Units;7=References Range;8=Abnormal Flags;9=Probability;10=Nature of Abnormal Test;11=Observation Result Status;14=Date/Time of the Observation'),
+  MSA: parseMap('1=Acknowledgment Code;2=Message Control ID;3=Text Message'),
+  AL1: parseMap('1=Set ID - AL1;2=Allergen Type Code;3=Allergen Code/Mnemonic/Description;4=Allergy Severity Code;5=Allergy Reaction Code;6=Identification Date'),
+  DG1: parseMap('1=Set ID - DG1;2=Diagnosis Coding Method;3=Diagnosis Code;4=Diagnosis Description;5=Diagnosis Date/Time;6=Diagnosis Type'),
+  MRG: parseMap('1=Prior Patient Identifier List;2=Prior Alternate Patient ID;3=Prior Patient Account Number;4=Prior Patient ID;5=Prior Visit Number;6=Prior Alternate Visit ID;7=Prior Patient Name'),
+  SFT: parseMap('1=Software Vendor Organization;2=Software Certified Version or Release Number;3=Software Product Name;4=Software Binary ID;5=Software Product Information;6=Software Install Date'),
+  PV2: parseMap('1=Prior Pending Location;2=Accommodation Code;3=Admit Reason;4=Transfer Reason;5=Patient Valuables;6=Patient Valuables Location;7=Visit User Code;8=Expected Admit Date/Time;9=Expected Discharge Date/Time;10=Estimated Length of Inpatient Stay'),
+  NTE: parseMap('1=Set ID - NTE;2=Source of Comment;3=Comment;4=Comment Type'),
+  TQ1: parseMap('1=Set ID - TQ1;2=Quantity;3=Repeat Pattern;4=Explicit Time;5=Relative Time and Units;6=Service Duration;7=Start Date/Time;8=End Date/Time;9=Priority;10=Condition Text;11=Text Instruction;12=Conjunction;13=Occurrence Duration;14=Total Occurrences'),
+  SPM: parseMap('1=Set ID - SPM;2=Specimen ID;3=Specimen Parent IDs;4=Specimen Type;5=Specimen Type Modifier;6=Specimen Additives;7=Specimen Collection Method;8=Specimen Source Site;11=Specimen Role;12=Specimen Collection Amount;17=Specimen Collection Date/Time;18=Specimen Received Date/Time;21=Specimen Reject Reason;24=Specimen Condition'),
+  PR1: parseMap('1=Set ID - PR1;2=Procedure Coding Method;3=Procedure Code;4=Procedure Description;5=Procedure Date/Time;6=Procedure Functional Type;7=Procedure Minutes;8=Anesthesiologist;11=Surgeon;12=Procedure Practitioner'),
+  GT1: parseMap('1=Set ID - GT1;2=Guarantor Number;3=Guarantor Name;4=Guarantor Spouse Name;5=Guarantor Address;6=Guarantor Ph Num - Home;7=Guarantor Ph Num - Business;8=Guarantor Date/Time of Birth;9=Guarantor Administrative Sex;10=Guarantor Type;11=Guarantor Relationship;12=Guarantor SSN'),
+  IN1: parseMap('1=Set ID - IN1;2=Insurance Plan ID;3=Insurance Company ID;4=Insurance Company Name;5=Insurance Company Address;6=Insurance Co Contact Person;7=Insurance Co Phone Number;8=Group Number;9=Group Name;12=Plan Effective Date;13=Plan Expiration Date;15=Plan Type;16=Name of Insured;17=Insured\'s Relationship to Patient;18=Insured\'s Date of Birth;19=Insured\'s Address;36=Policy Number'),
+  ERR: parseMap('1=Error Code and Location;2=Error Location;3=HL7 Error Code;4=Severity;5=Application Error Code;6=Application Error Parameter;7=Diagnostic Information;8=User Message'),
+};
+// Component names for a few common composite fields
+const COMPS = {
+  'MSH-3': 'Namespace ID;Universal ID;Universal ID Type', 'MSH-4': 'Namespace ID;Universal ID;Universal ID Type',
+  'MSH-5': 'Namespace ID;Universal ID;Universal ID Type', 'MSH-6': 'Namespace ID;Universal ID;Universal ID Type',
+  'MSH-9': 'Message Code;Trigger Event;Message Structure',
+  'PID-3': 'ID Number;Check Digit;Check Digit Scheme;Assigning Authority;Identifier Type Code;Assigning Facility',
+  'PID-5': 'Family Name;Given Name;Second/Middle Name;Suffix;Prefix;Degree;Name Type Code',
+  'PID-11': 'Street Address;Other Designation;City;State/Province;Zip/Postal Code;Country;Address Type',
+  'PV1-3': 'Point of Care;Room;Bed;Facility;Location Status;Person Location Type;Building;Floor',
+  'PV1-7': 'ID Number;Family Name;Given Name;Middle Name;Suffix;Prefix',
+  'OBX-3': 'Identifier;Text;Name of Coding System', 'OBR-4': 'Identifier;Text;Name of Coding System',
+  'MRG-1': 'ID Number;Check Digit;Check Digit Scheme;Assigning Authority;Identifier Type Code;Assigning Facility',
+  'ORC-12': 'ID Number;Family Name;Given Name;Middle Name;Suffix;Prefix', 'OBR-16': 'ID Number;Family Name;Given Name;Middle Name;Suffix;Prefix',
+};
+
+// ---------- Detailed help: definitions, allowed values and usage ----------
+const FIELD_INFO = {};
+// fi(key, dataType, definition, usedFor, 'CODE=Meaning;CODE=Meaning', { tbl, vc (component the codes apply to), ud (user-defined table), more (list is partial) })
+const fi = (key, dt, def, use, vals = '', o = {}) => {
+  FIELD_INFO[key] = { dt, def, use, tbl: o.tbl || '', vc: o.vc || 1, ud: !!o.ud, more: !!o.more,
+    vals: vals ? vals.split(';').map(p => { const i = p.indexOf('='); return [p.slice(0, i), p.slice(i + 1)]; }) : [] };
+};
+const SEG_USE = {
+  MSH: `First segment of every message. Identifies the sender and receiver, the message type, the HL7 version and the unique message ID.`,
+  EVN: `Describes the real-world event that triggered an ADT message: when it happened and who recorded it.`,
+  PID: `Identifies the patient: identifiers, name, birth date, sex, address and phone. Present in almost every clinical message.`,
+  PD1: `Extra patient demographics such as the primary care provider and primary facility.`,
+  PV1: `Describes the visit (encounter): patient class such as inpatient or outpatient, location, doctors, visit number and admit/discharge times.`,
+  NK1: `Next of kin or other people associated with the patient, such as an emergency contact.`,
+  ORC: `Common order segment. Says what action the message performs on the order (new, cancel, status change...) and carries the order numbers shared by all order types.`,
+  OBR: `Describes the specific test or procedure requested or reported: what it is, when, who ordered it and its status. In an ORU it starts a group of results.`,
+  OBX: `Carries one observation or result value (a lab value, a measurement, report text) with its units, reference range and status.`,
+  MSA: `Acknowledgment segment. Says whether the receiver accepted the message and echoes the control ID of the message being answered.`,
+  AL1: `One allergy or adverse reaction recorded for the patient.`,
+  DG1: `One diagnosis for the patient or visit.`,
+  MRG: `Identifies the prior (duplicate or incorrect) patient record that is being merged into the patient in PID.`,
+  SFT: `Identifies the software (vendor, product, version) that created or last transformed the message.`,
+  PV2: `Extra visit details such as the admit reason and expected admit and discharge dates.`,
+  NTE: `Free-text notes and comments attached to the segment just before it, such as an order, a result or the patient.`,
+  TQ1: `Timing and quantity of an order: when to start and stop, how often, and its priority.`,
+  SPM: `Describes a specimen: its ID, type, source site and collection time.`,
+  PR1: `One procedure performed on the patient, with its code and date.`,
+  GT1: `The guarantor: the person or organization responsible for paying the patient bill.`,
+  IN1: `One insurance policy covering the patient: plan, company, insured person and policy number.`,
+  ERR: `Error details in an acknowledgment: where the error is, the HL7 error code and its severity.`,
+};
+Object.assign(COMPS, {
+  'ORC-2': 'Entity Identifier;Namespace ID;Universal ID;Universal ID Type', 'ORC-3': 'Entity Identifier;Namespace ID;Universal ID;Universal ID Type',
+  'OBR-2': 'Entity Identifier;Namespace ID;Universal ID;Universal ID Type', 'OBR-3': 'Entity Identifier;Namespace ID;Universal ID;Universal ID Type',
+});
+
+// MSH
+fi('MSH-1', 'ST', `The character that separates fields in a segment. It is always the vertical bar and is itself field 1 of MSH.`, `Receivers read it to know how to split every segment into fields.`);
+fi('MSH-2', 'ST', `The four encoding characters in a fixed order: component (^), repetition (~), escape (\\) and subcomponent (&).`, `Tells the receiver how to split fields into components, repeats and subcomponents, and which character starts an escape sequence.`);
+fi('MSH-3', 'HD', `The application that created and sent the message.`, `Identifies the source system. Interface engines often route or filter on it.`);
+fi('MSH-4', 'HD', `The facility, site or organization the sending application belongs to.`, `Separates traffic from different hospitals or departments that share one application.`);
+fi('MSH-5', 'HD', `The application the message is addressed to.`, `Used for routing. Some receivers reject messages that are not meant for them.`);
+fi('MSH-6', 'HD', `The facility the receiving application belongs to.`, `Used for routing together with MSH-5.`);
+fi('MSH-7', 'TS', `Date and time the sender created the message, written YYYYMMDDHHMMSS with an optional fraction and a +/-ZZZZ time zone offset.`, `Ordering, auditing, and spotting stale or replayed messages.`);
+fi('MSH-9', 'MSG', `The message type, trigger event and message structure, for example ADT^A01^ADT_A01.`, `The main field receivers use to decide how to parse and route the message.`);
+fi('MSH-10', 'ST', `A unique identifier for this message, assigned by the sender.`, `The receiver echoes it in MSA-2 of its acknowledgment so the sender can match the reply. Also used to detect duplicates.`);
+fi('MSH-11', 'PT', `Whether the message is live data or for testing.`, `Keeps test traffic out of production data.`, 'P=Production;D=Debugging;T=Training', { tbl: '0103' });
+fi('MSH-12', 'VID', `The HL7 v2 version the message follows.`, `The receiver uses it to pick the right parsing rules and table values.`, '2.3=HL7 v2.3;2.3.1=HL7 v2.3.1;2.4=HL7 v2.4;2.5=HL7 v2.5;2.5.1=HL7 v2.5.1;2.6=HL7 v2.6;2.7=HL7 v2.7;2.8=HL7 v2.8', { tbl: '0104', more: true });
+fi('MSH-15', 'ID', `Whether the receiver must send an accept (commit) acknowledgment.`, `Controls the original-mode acknowledgment handshake. Leave empty to use the default rules.`, 'AL=Always;NE=Never;ER=Error/reject conditions only;SU=Successful completion only', { tbl: '0155' });
+fi('MSH-16', 'ID', `Whether the receiver must send an application-level acknowledgment after processing.`, `Lets the sender know the message was actually processed, not merely received.`, 'AL=Always;NE=Never;ER=Error/reject conditions only;SU=Successful completion only', { tbl: '0155' });
+fi('MSH-18', 'ID', `The character set used for the message text.`, `Tells the receiver how to decode non-ASCII characters such as accented letters.`, 'ASCII=7-bit ASCII;8859/1=ISO 8859-1 (Latin-1);8859/15=ISO 8859-15 (Latin-9);UNICODE UTF-8=Unicode in UTF-8', { tbl: '0211', more: true });
+// EVN
+fi('EVN-1', 'ID', `Trigger event code such as A01 or A03. Kept for backward compatibility; from v2.5 the trigger event is carried in MSH-9.2.`, `Older receivers read the event from here.`);
+fi('EVN-2', 'TS', `Date and time the event was recorded in the sending system. This is not necessarily when it happened.`, `Auditing and ordering of ADT events.`);
+fi('EVN-4', 'IS', `The reason the event happened.`, `Gives context for events such as transfers or updates.`, '01=Patient request;02=Physician/health practitioner order;03=Census management;O01=Other;U01=Unknown', { tbl: '0062', ud: true });
+fi('EVN-5', 'XCN', `The user who triggered or recorded the event.`, `Audit trail of who made the change.`);
+fi('EVN-6', 'TS', `Date and time the event actually took place. It can be earlier than EVN-2.`, `Back-dated events, for example an admission entered after the fact.`);
+// PID
+fi('PID-1', 'SI', `Sequence number of this PID segment in the message, starting at 1.`, `Distinguishes repeated PID segments, which is rare.`);
+fi('PID-3', 'CX', `All identifiers the patient is known by, each with the authority that issued it and an identifier type.`, `The key for matching a message to a patient record. The assigning authority and type tell the receiver which ID is which.`, 'MR=Medical record number;PI=Patient internal identifier;PN=Person number;AN=Account number;VN=Visit number;SS=Social security number;DL=Driver license number;NI=National unique individual identifier;PPN=Passport number', { tbl: '0203', vc: 5, more: true });
+fi('PID-5', 'XPN', `The patient name: family name, given name, middle name, suffix, prefix and a name type.`, `Displaying and matching the patient. The name type says whether it is the legal name, an alias, a maiden name and so on.`, 'L=Legal name;A=Alias name;D=Display name;M=Maiden name;N=Nickname;S=Pseudonym;B=Name at birth;U=Unspecified', { tbl: '0200', vc: 7, more: true });
+fi('PID-7', 'TS', `The patient date of birth, normally YYYYMMDD. A time can be added if known.`, `Matching patients and calculating age.`);
+fi('PID-8', 'IS', `The patient administrative sex, which is a registration value and not a clinical finding.`, `Registration, matching, and rules that depend on sex.`, 'F=Female;M=Male;O=Other;U=Unknown;A=Ambiguous;N=Not applicable', { tbl: '0001' });
+fi('PID-10', 'CE', `The patient race as a code (HL7 table 0005 or the CDC race and ethnicity code set).`, `Demographic reporting.`);
+fi('PID-11', 'XAD', `The patient address: street, other designation, city, state, postal code, country and an address type.`, `Contact details, billing and mailing.`, 'H=Home;B=Firm/business;C=Current or temporary;M=Mailing;O=Office;P=Permanent;L=Legal address;BA=Bad address', { tbl: '0190', vc: 7, more: true });
+fi('PID-13', 'XTN', `The patient home phone number or other contact (email can also appear here in later versions).`, `Contacting the patient.`);
+fi('PID-16', 'CE', `The patient marital status.`, `Demographics and next-of-kin context.`, 'S=Single;M=Married;D=Divorced;W=Widowed;A=Separated;C=Common law;P=Domestic partner;U=Unknown;O=Other', { tbl: '0002', more: true });
+fi('PID-18', 'CX', `The account number for the patient billing account.`, `Links the patient to financial records.`);
+fi('PID-22', 'CE', `The patient ethnic group.`, `Demographic reporting.`, 'H=Hispanic or Latino;N=Not Hispanic or Latino;U=Unknown', { tbl: '0189' });
+fi('PID-24', 'ID', `Whether the patient was part of a multiple birth, such as twins.`, `Helps avoid mixing up records of siblings.`, 'Y=Yes;N=No', { tbl: '0136' });
+fi('PID-29', 'TS', `Date and time of the patient death.`, `Marks the patient record as deceased.`);
+fi('PID-30', 'ID', `Whether the patient is deceased.`, `Flags the record as deceased.`, 'Y=Yes;N=No', { tbl: '0136' });
+// PV1
+fi('PV1-1', 'SI', `Sequence number of this PV1 segment.`, `Distinguishes repeated PV1 segments, which is rare.`);
+fi('PV1-2', 'IS', `The patient class: the broad kind of encounter.`, `Drives billing, workflow and reporting. For example inpatient and outpatient visits are handled differently.`, 'E=Emergency;I=Inpatient;O=Outpatient;P=Preadmit;R=Recurring patient;B=Obstetrics;C=Commercial account;N=Not applicable;U=Unknown', { tbl: '0004' });
+fi('PV1-3', 'PL', `The patient current location: point of care (ward or unit), room, bed and facility.`, `Bed management and routing results to the right unit.`);
+fi('PV1-4', 'IS', `How the patient was admitted.`, `Admission reporting and billing.`, 'A=Accident;E=Emergency;L=Labor and delivery;R=Routine;N=Newborn;U=Urgent;C=Elective', { tbl: '0007', ud: true });
+fi('PV1-7', 'XCN', `The attending doctor: ID, family name, given name, middle name, suffix and prefix.`, `Shows who is responsible for the patient.`);
+fi('PV1-8', 'XCN', `The doctor who referred the patient.`, `Referral tracking.`);
+fi('PV1-10', 'IS', `The hospital service the patient is under.`, `Statistics and routing by specialty.`, 'CAR=Cardiology service;MED=Medical service;PUL=Pulmonary service;SUR=Surgical service;URO=Urology service;TRA=Trauma service', { tbl: '0069', ud: true, more: true });
+fi('PV1-17', 'XCN', `The doctor who admitted the patient.`, `Admission responsibility.`);
+fi('PV1-19', 'CX', `The visit (encounter) number.`, `Links all messages about the same encounter together.`);
+fi('PV1-36', 'IS', `Where the patient went after discharge.`, `Discharge reporting and billing.`, '01=Discharged to home or self care;02=Transferred to another short-term hospital;03=Skilled nursing facility;06=Home under care of home health organization;07=Left against medical advice;20=Expired', { tbl: '0112', ud: true, more: true });
+fi('PV1-44', 'TS', `Date and time the patient was admitted or the visit started.`, `Length of stay and ordering of events.`);
+fi('PV1-45', 'TS', `Date and time the patient was discharged or the visit ended.`, `Length of stay and closing the encounter.`);
+// NK1
+fi('NK1-2', 'XPN', `Name of the next of kin or contact.`, `Who to contact about the patient.`);
+fi('NK1-3', 'CE', `The relationship of this person to the patient.`, `Tells staff who the contact is.`, 'SPO=Spouse;MTH=Mother;FTH=Father;CHD=Child;SIB=Sibling;GRD=Guardian;FND=Friend;SEL=Self;OTH=Other', { tbl: '0063', ud: true, more: true });
+fi('NK1-7', 'CE', `The role this person plays for the patient.`, `For example who to call in an emergency or who receives bills.`, 'EP=Emergency contact person;CP=Contact person;BP=Billing contact person;E=Employer;PR=Person preparing referral;O=Other;U=Unknown', { tbl: '0131', ud: true });
+// ORC
+fi('ORC-1', 'ID', `Order control: the action this message asks the receiver to take on the order, or reports that was taken.`, `In an ORM the placer sends NW to create an order, or CA, DC or HD to cancel, discontinue or hold it. The filler answers with OK, UA, OC, OD, OH or SC. In an ORU, RE means observations follow.`, 'NW=New order;OK=Order accepted and OK;UA=Unable to accept order;CA=Cancel order request;OC=Order canceled;DC=Discontinue order request;OD=Order discontinued;HD=Hold order request;OH=Order held;RL=Release previous hold;SC=Status changed;SN=Send order number;SR=Response to send order status request;RE=Observations/performed service to follow;RP=Order replace request;RO=Replacement order;XO=Change order request;XX=Order changed;CH=Child order;PA=Parent order;DE=Data errors;ER=Error, unable to process;UC=Unable to cancel', { tbl: '0119', more: true });
+fi('ORC-2', 'EI', `The placer order number: assigned by the system that placed the order, such as the EHR or order entry system.`, `Lets both sides refer to the same order. It must match OBR-2 in the same order group.`);
+fi('ORC-3', 'EI', `The filler order number: assigned by the system that performs the order, such as the RIS or lab system.`, `The performing department identifies the order by this. It must match OBR-3.`);
+fi('ORC-4', 'EI', `The placer group number: ties several orders placed together.`, `Groups orders that belong to one request, such as a panel.`);
+fi('ORC-5', 'ID', `The current status of the order.`, `Shows progress without sending results.`, 'A=Some, but not all, results available;CA=Order was canceled;CM=Order is completed;DC=Order was discontinued;ER=Error, order not found;HD=Order is on hold;IP=In process, unspecified;RP=Order has been replaced;SC=In process, scheduled', { tbl: '0038' });
+fi('ORC-9', 'TS', `Date and time this order transaction occurred.`, `Ordering and auditing of order changes.`);
+fi('ORC-10', 'XCN', `The person who entered the order.`, `Audit trail.`);
+fi('ORC-12', 'XCN', `The provider who ordered the test or procedure.`, `Tells the performing department who to report results to.`);
+// OBR
+fi('OBR-1', 'SI', `Sequence number of this OBR within the message.`, `Numbers the requests when a message has several.`);
+fi('OBR-2', 'EI', `The placer order number, the same as ORC-2.`, `Matches the request to the order.`);
+fi('OBR-3', 'EI', `The filler order number, the same as ORC-3.`, `Matches the request to the performed procedure.`);
+fi('OBR-4', 'CE', `The universal service identifier: a code, its text and the coding system for the test or exam ordered or reported.`, `This is the key field for what was done. Component 3 names the code set, for example CPT or LN for LOINC.`);
+fi('OBR-5', 'ID', `Priority of the request. Kept for older versions; newer versions use the TQ1 segment.`, `How urgently the work should be done.`, 'S=Stat;A=ASAP;R=Routine;P=Preop;C=Callback;T=Timing critical', { tbl: '0027' });
+fi('OBR-7', 'TS', `The clinically relevant time: when the specimen was collected or the exam started.`, `Places the result on the patient timeline.`);
+fi('OBR-8', 'TS', `When the observation ended, for observations that span a period.`, `Duration of a collection or study.`);
+fi('OBR-16', 'XCN', `The provider who ordered the test or procedure.`, `Tells the performing department who to report to.`);
+fi('OBR-22', 'TS', `Date and time the result was reported or its status last changed.`, `Shows how current the result is.`);
+fi('OBR-24', 'ID', `The diagnostic service section that performed the work.`, `Routes the report to the right department.`, 'LAB=Laboratory;RAD=Radiology;CT=CAT scan;NMR=Nuclear magnetic resonance;NMS=Nuclear medicine scan;RUS=Radiology ultrasound;RX=Radiograph;OUS=OB ultrasound', { tbl: '0074', more: true });
+fi('OBR-25', 'ID', `The status of the results for this request.`, `Tells the receiver whether the report is preliminary, final or corrected.`, 'O=Order received, specimen not yet received;I=No results available, specimen received;S=No results available, procedure scheduled;A=Some results available;P=Preliminary;C=Correction to results;R=Results stored, not yet verified;F=Final results;X=No results available, order canceled;Y=No order on record;Z=No record of this patient', { tbl: '0123' });
+// OBX
+fi('OBX-1', 'SI', `Sequence number of this OBX under its OBR.`, `Keeps results in order.`);
+fi('OBX-2', 'ID', `The data type of the value in OBX-5.`, `Tells the receiver how to read OBX-5.`, 'NM=Numeric;ST=String;TX=Text;FT=Formatted text;CE=Coded entry;CWE=Coded with exceptions;DT=Date;TS=Timestamp;SN=Structured numeric;ED=Encapsulated data;RP=Reference pointer', { tbl: '0125', more: true });
+fi('OBX-3', 'CE', `What was observed: an identifier, its text and the coding system (for example LOINC).`, `Identifies the measurement so the receiver can file it correctly.`);
+fi('OBX-4', 'ST', `A sub-identifier that groups related OBX segments with the same observation ID.`, `Distinguishes repeated observations, such as multiple lines of one report.`);
+fi('OBX-5', 'Varies', `The result value. Its format depends on OBX-2.`, `The actual finding, such as a number, a coded answer or report text.`);
+fi('OBX-6', 'CE', `The unit of measure for numeric results, such as mg/dL.`, `Gives numeric values their meaning.`);
+fi('OBX-7', 'ST', `The reference (normal) range for the value, such as 60-100.`, `Lets readers judge whether the value is normal.`);
+fi('OBX-8', 'IS', `Flag showing whether the result is normal or abnormal.`, `Highlights results that need attention.`, 'N=Normal;L=Below low normal;H=Above high normal;LL=Below lower panic limit;HH=Above upper panic limit;A=Abnormal;AA=Very abnormal;<=Off scale low;>=Off scale high;U=Significant change up;D=Significant change down;S=Susceptible;R=Resistant;I=Intermediate', { tbl: '0078', more: true });
+fi('OBX-11', 'ID', `The status of this single observation.`, `Tells the receiver whether the value is final, preliminary or corrected.`, 'F=Final results;P=Preliminary results;C=Correction to previously final results;R=Results entered, not verified;S=Partial results;I=Specimen in lab, results pending;D=Delete this OBX record;W=Post original as wrong;X=Results cannot be obtained;O=Order detail description only;N=Not asked;U=Results status changed to final', { tbl: '0085' });
+fi('OBX-14', 'TS', `Date and time the observation was made.`, `Places the result on the patient timeline.`);
+// MSA
+fi('MSA-1', 'ID', `The acknowledgment code: whether the original message was accepted.`, `The sender reads it to know if the message succeeded or must be resent.`, 'AA=Application accept;AE=Application error;AR=Application reject;CA=Commit accept;CE=Commit error;CR=Commit reject', { tbl: '0008' });
+fi('MSA-2', 'ST', `The control ID (MSH-10) of the message being acknowledged.`, `Lets the sender match this reply to its original message.`);
+fi('MSA-3', 'ST', `A short text message, often the error reason.`, `Human-readable detail when the code is not AA.`);
+// AL1
+fi('AL1-2', 'IS', `The kind of allergy.`, `Classifies the allergen.`, 'DA=Drug allergy;FA=Food allergy;MA=Miscellaneous allergy;MC=Miscellaneous contraindication;EA=Environmental allergy;AA=Animal allergy;PA=Plant allergy;LA=Pollen allergy', { tbl: '0127', ud: true });
+fi('AL1-3', 'CE', `The allergen: a code, its text and the coding system.`, `Identifies what the patient is allergic to.`);
+fi('AL1-4', 'IS', `How severe the allergic reaction is.`, `Helps clinicians weigh the risk.`, 'SV=Severe;MO=Moderate;MI=Mild;U=Unknown', { tbl: '0128' });
+// DG1
+fi('DG1-3', 'CE', `The diagnosis code, its text and the coding system, such as ICD-10.`, `Identifies the diagnosis for clinical records and billing.`);
+fi('DG1-4', 'ST', `Free-text description of the diagnosis.`, `Human-readable form of the code.`);
+fi('DG1-6', 'IS', `The type of diagnosis.`, `Tells whether it is the first suspicion, a working diagnosis or the final one.`, 'A=Admitting;W=Working;F=Final', { tbl: '0052' });
+// MRG
+fi('MRG-1', 'CX', `The identifiers of the old (non-surviving) patient record that is being merged.`, `The receiver moves everything from this ID to the patient in PID and retires this one.`);
+fi('MRG-7', 'XPN', `The name on the old patient record.`, `Confirms the right duplicate is being merged.`);
+// PV2
+fi('PV2-3', 'CE', `The reason the patient is being admitted, as a code and/or text.`, `Clinical context for the admission.`);
+// NTE
+fi('NTE-2', 'ID', `Who the comment comes from.`, `Tells readers whether the note is from the ordering or the performing side.`, 'L=Ancillary (filler) department is source of comment;P=Orderer (placer) is source of comment;O=Other system is source of comment', { tbl: '0105' });
+fi('NTE-3', 'FT', `The comment text. It can repeat to carry several lines.`, `Free-text information that has no coded field.`);
+// TQ1
+fi('TQ1-9', 'CWE', `How urgently the order should be carried out.`, `Scheduling and work list priority.`, 'S=Stat;A=ASAP;R=Routine;P=Preop;C=Callback;T=Timing critical', { tbl: '0485', more: true });
+// GT1 / IN1
+fi('GT1-3', 'XPN', `Name of the guarantor.`, `Who receives the bill.`);
+fi('IN1-17', 'CE', `How the insured person is related to the patient.`, `Coverage and eligibility checks.`, 'SEL=Self;SPO=Spouse;CHD=Child;OTH=Other', { tbl: '0063', ud: true, more: true });
+fi('IN1-36', 'ST', `The policy number of the insurance.`, `Identifies the coverage when billing the insurer.`);
+// ERR
+fi('ERR-3', 'CWE', `The HL7 error code.`, `Tells the sender what went wrong.`, '0=Message accepted;100=Segment sequence error;101=Required field missing;102=Data type error;103=Table value not found;200=Unsupported message type;201=Unsupported event code;203=Unsupported version id;204=Unknown key identifier;205=Duplicate key identifier;206=Application record locked;207=Application internal error', { tbl: '0357' });
+fi('ERR-4', 'ID', `How severe the problem is.`, `Lets the sender decide whether the message must be fixed and resent.`, 'E=Error;W=Warning;I=Information', { tbl: '0516' });
+
+const hl7TableValues = []; // parallel to Copy buttons in the table view
+
+function hl7TableRows(text) {
+  const rows = [];
+  const counts = {};
+  for (const line of String(text || '').split(/\r\n|\r|\n/)) {
+    if (!line.trim()) continue;
+    const parts = line.split('|');
+    const seg = parts[0].trim().toUpperCase();
+    if (!seg) continue;
+    counts[seg] = (counts[seg] || 0) + 1;
+    const occ = counts[seg];
+    const segName = SEG_DESC[seg] || seg;
+    const keyBase = occ > 1 ? `${seg}[${occ}]` : seg;
+    const isMsh = seg === 'MSH';
+    if (isMsh) rows.push({ key: `${keyBase}-1`, value: '|', segName, fieldName: (SEGS.MSH || {})[1] || 'Field Separator' });
+    for (let i = 1; i < parts.length; i++) {
+      const fieldNo = isMsh ? i + 1 : i;
+      const value = parts[i];
+      if (!String(value ?? '').length) continue;
+      const fieldName = (SEGS[seg] || {})[fieldNo] || '';
+      rows.push({ key: `${keyBase}-${fieldNo}`, value, segName, fieldName });
+    }
+  }
+  return rows;
+}
+
+function renderHl7Table() {
+  const rows = hl7TableRows($('hl7').value);
+  hl7TableValues.length = 0;
+  const wrap = $('hl7tableWrap');
+  if (!rows.length) {
+    wrap.innerHTML = '<p class="hl7table-empty">No field values in the message yet.</p>';
+    return;
+  }
+  wrap.innerHTML = `<table><thead><tr><th>Key</th><th>Value</th><th>Segment</th><th></th></tr></thead><tbody>${rows.map((r, i) => {
+    hl7TableValues[i] = r.value;
+    const segCell = r.fieldName ? `${esc(r.segName)} <span class="fname">· ${esc(r.fieldName)}</span>` : esc(r.segName);
+    return `<tr><td class="key">${esc(r.key)}</td><td class="val">${esc(r.value)}</td><td class="segname">${segCell}</td><td class="copy"><button type="button" data-copy="${i}" title="Copy value">Copy</button></td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+
+function renderHl7() {
+  const lines = $('hl7').value.split(/\r\n|\r|\n/).filter(l => l.trim());
+  $('hl7view').innerHTML = lines.map(line => {
+    const parts = line.split('|');
+    const seg = parts[0];
+    const isMsh = seg === 'MSH';
+    let html = `<div><span class="seg" data-seg="${esc(seg)}">${esc(seg)}</span>`;
+    // In MSH the field separator itself is MSH-1 and the encoding characters are MSH-2
+    if (isMsh) html += '<span class="f" data-seg="MSH" data-field="1">|</span>';
+    for (let i = 1; i < parts.length; i++) {
+      const fieldNo = isMsh ? i + 1 : i;
+      if (!(isMsh && i === 1)) html += '<span class="sep">|</span>';
+      if (isMsh && i === 1) { html += `<span class="f" data-seg="MSH" data-field="2">${esc(parts[i])}</span>`; continue; }
+      const comps = parts[i].split('^');
+      const inner = comps.length > 1
+        ? comps.map((c, k) => `<span class="c" data-comp="${k + 1}">${esc(c)}</span>`).join('<span class="sep">^</span>')
+        : esc(parts[i]);
+      html += `<span class="f" data-seg="${esc(seg)}" data-field="${fieldNo}">${inner}</span>`;
+    }
+    return html + '</div>';
+  }).join('');
+  renderHl7Table();
+  if ($('segBrowser').open) renderSegBrowser();
+}
+
+function setViewerTab(which) {
+  const field = which === 'field';
+  $('tabFieldView').classList.toggle('active', field);
+  $('tabTableView').classList.toggle('active', !field);
+  $('tabFieldView').setAttribute('aria-selected', field ? 'true' : 'false');
+  $('tabTableView').setAttribute('aria-selected', field ? 'false' : 'true');
+  $('panelFieldView').hidden = !field;
+  $('panelTableView').hidden = field;
+  $('viewerHint').textContent = field
+    ? 'Hover for details · click a segment, field, or component to copy its value'
+    : 'Non-empty fields from the message body. Copy copies the value only.';
+  if (!field) tip.style.display = 'none';
+  localStorage.setItem('gcp.viewerTab', field ? 'field' : 'table');
+}
+$('tabFieldView').onclick = () => setViewerTab('field');
+$('tabTableView').onclick = () => setViewerTab('table');
+$('hl7tableWrap').addEventListener('click', async e => {
+  const btn = e.target.closest('button[data-copy]');
+  if (!btn) return;
+  const value = hl7TableValues[Number(btn.dataset.copy)];
+  if (value == null) return;
+  try {
+    await navigator.clipboard.writeText(value);
+    btn.textContent = 'Copied';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1200);
+  } catch {
+    btn.textContent = 'Failed';
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1200);
+  }
+});
+setViewerTab(localStorage.getItem('gcp.viewerTab') === 'table' ? 'table' : 'field');
+
+const MAX_VALUES_SHOWN = 14;
+
+function valuesHtml(info, raw) {
+  const hit = info.vals.find(([k]) => k === raw);
+  let list = info.vals;
+  let hidden = 0;
+  if (list.length > MAX_VALUES_SHOWN) {
+    const shown = list.slice(0, MAX_VALUES_SHOWN);
+    if (hit && !shown.includes(hit)) shown.push(hit);
+    hidden = list.length - shown.length;
+    list = shown;
+  }
+  const label = 'Possible values' + (info.vc > 1 ? ` (component ${info.vc})` : '') + (info.tbl ? `, table ${info.tbl}` : '');
+  let h = `<div class="sec"><span class="lbl">${esc(label)}:</span></div>`;
+  h += list.map(([k, m]) => `<div class="v${k === raw ? ' cur' : ''}"><code>${esc(k)}</code> ${esc(m)}${k === raw ? ' &larr; used here' : ''}</div>`).join('');
+  if (hidden > 0) h += `<div class="v lbl">…and ${hidden} more</div>`;
+  else if (info.more) h += `<div class="v lbl">…and other values</div>`;
+  if (info.ud) h += `<div class="v lbl">User-defined table: sites may use different values.</div>`;
+  if (raw && !hit) h += `<div class="v warn2">“${esc(raw)}” is not among the values listed${info.more || info.ud ? ' (the table is larger or site-defined, so this may still be valid)' : ''}.</div>`;
+  return h;
+}
+
+function fieldTipHtml(f, c) {
+  const seg = f.dataset.seg, n = f.dataset.field, key = `${seg}-${n}`;
+  const info = FIELD_INFO[key];
+  const name = (SEGS[seg] || {})[n];
+  let h = `<b>${esc(key)}</b> ${name ? esc(name) : '<i>not in built-in dictionary</i>'}`;
+  if (info && info.dt) h += ` <span class="lbl">(${esc(info.dt)})</span>`;
+  if (c) {
+    const k = Number(c.dataset.comp);
+    const cname = (COMPS[key] || '').split(';')[k - 1];
+    h += `<div class="sec"><b>${esc(key)}.${k}</b>${cname ? ' ' + esc(cname) : ''}</div>`;
+  }
+  if (info) {
+    h += `<div class="sec">${esc(info.def)}</div>`;
+    if (info.use) h += `<div class="sec"><span class="lbl">Used for:</span> ${esc(info.use)}</div>`;
+    if (info.vals.length && (!c || Number(c.dataset.comp) === info.vc)) {
+      const raw = (f.textContent.split('^')[info.vc - 1] || '').split('~')[0].trim();
+      h += valuesHtml(info, raw);
+    }
+  } else if (name) {
+    h += `<div class="sec lbl">No extra details for this field in the built-in help.</div>`;
+  }
+  return h;
+}
+
+$('hl7view').addEventListener('mousemove', e => {
+  const c = e.target.closest('.c'), f = e.target.closest('.f'), s = e.target.closest('.seg');
+  let html = '';
+  if (s) {
+    const name = s.dataset.seg;
+    html = `<b>${esc(name)}</b> ${esc(SEG_DESC[name] || 'Segment not in built-in dictionary')}`;
+    if (SEG_USE[name]) html += `<div class="sec">${esc(SEG_USE[name])}</div>`;
+    html += `<div class="sec lbl">Click to copy this segment line</div>`;
+  } else if (f) {
+    html = fieldTipHtml(f, c);
+    html += `<div class="sec lbl">Click to copy ${c ? 'this component' : 'this field'}</div>`;
+  }
+  if (!html) { tip.style.display = 'none'; return; }
+  tip.innerHTML = html;
+  tip.style.display = 'block';
+  tip.style.left = Math.max(8, Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8)) + 'px';
+  let top = e.clientY + 18;
+  if (top + tip.offsetHeight > window.innerHeight - 8) top = Math.max(8, e.clientY - tip.offsetHeight - 12);
+  tip.style.top = top + 'px';
+});
+$('hl7view').addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+$('hl7view').addEventListener('click', async e => {
+  const c = e.target.closest('.c'), f = e.target.closest('.f'), s = e.target.closest('.seg');
+  let value = null, label = '';
+  if (c) {
+    value = c.textContent;
+    label = 'component';
+  } else if (f) {
+    value = f.textContent;
+    label = `${f.dataset.seg}-${f.dataset.field}`;
+  } else if (s) {
+    // Whole segment line (text of the row containing the segment name)
+    const row = s.parentElement;
+    value = row ? row.textContent : s.dataset.seg;
+    label = s.dataset.seg;
+  } else return;
+  try {
+    await navigator.clipboard.writeText(value);
+    tip.innerHTML = `<b>Copied</b> ${esc(label)}`;
+    tip.style.display = 'block';
+    tip.style.left = Math.max(8, Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = Math.max(8, e.clientY + 18) + 'px';
+  } catch {
+    tip.innerHTML = '<b class="warn2">Copy failed</b>';
+    tip.style.display = 'block';
+  }
+});
+$('hl7').addEventListener('input', renderHl7);
+renderHl7();
+
+// ---------- HL7 message types, samples, and per-type memory ----------
+const hl7Seg = (name, f) => {
+  const max = Math.max(...Object.keys(f).map(Number));
+  return [name, ...Array.from({ length: max }, (_, i) => f[i + 1] ?? '')].join('|');
+};
+const HL7_TYPES = [
+  ['ADT^A01', 'ADT^A01 – Admit / visit notification'],
+  ['ADT^A03', 'ADT^A03 – Discharge / end visit'],
+  ['ADT^A04', 'ADT^A04 – Register a patient'],
+  ['ADT^A08', 'ADT^A08 – Update patient information'],
+  ['ADT^A18', 'ADT^A18 – Merge patient information'],
+  ['ADT^A40', 'ADT^A40 – Merge patient (identifier list)'],
+  ['ORM^O01', 'ORM^O01 – General order (imaging order)'],
+  ['ORU^R01', 'ORU^R01 – Observation result'],
+  ['ACK', 'ACK – General acknowledgment'],
+  ['CUSTOM', 'Custom (MSH only, write your own)'],
+];
+
+function sampleFor(type) {
+  const ts = new Date().toISOString().replace(/\D/g, '').slice(0, 14);
+  const id = 'MSG' + Date.now().toString(36).toUpperCase();
+  const doc = '1234^SMITH^JANE^^^DR';
+  const msh = t => `MSH|^~\\&|TESTAPP|TESTFAC|GCP|HC|${ts}||${t}|${id}|P|2.5`;
+  const evn = c => hl7Seg('EVN', { 1: c, 2: ts });
+  const pid = (x = {}) => hl7Seg('PID', { 1: '1', 3: '12345^^^HOSP^MR', 5: 'DOE^JOHN^A', 7: '19800101', 8: 'M', 11: '123 MAIN ST^^SPRINGFIELD^IL^62701^USA', 13: '555-1234', ...x });
+  const pv1 = (x = {}) => hl7Seg('PV1', { 1: '1', 2: 'I', 3: 'WARD^101^1^HOSP', 7: doc, 10: 'MED', 19: 'V0001', ...x });
+  const mrg = hl7Seg('MRG', { 1: '54321^^^HOSP^MR', 7: 'DOE^JOHNNY' });
+  const orc = (c, x = {}) => hl7Seg('ORC', { 1: c, 2: 'ORD1001', 9: ts, 12: doc, ...x });
+  const svc = '71020^CHEST X-RAY 2 VIEWS^CPT';
+  const L = {
+    'ADT^A01': [msh('ADT^A01^ADT_A01'), evn('A01'), pid(), pv1({ 44: ts })],
+    'ADT^A03': [msh('ADT^A03^ADT_A03'), evn('A03'), pid(), pv1({ 36: '01', 44: ts, 45: ts })],
+    'ADT^A04': [msh('ADT^A04^ADT_A01'), evn('A04'), pid(), pv1({ 2: 'O', 3: 'CLINIC^1^1^HOSP', 44: ts })],
+    'ADT^A08': [msh('ADT^A08^ADT_A01'), evn('A08'), pid({ 13: '555-9876' }), pv1({ 44: ts })],
+    'ADT^A18': [msh('ADT^A18^ADT_A18'), evn('A18'), pid(), mrg, pv1()],
+    'ADT^A40': [msh('ADT^A40^ADT_A39'), evn('A40'), pid(), mrg],
+    'ORM^O01': [msh('ORM^O01^ORM_O01'), pid(), pv1({ 2: 'O' }), orc('NW'),
+      hl7Seg('OBR', { 1: '1', 2: 'ORD1001', 4: svc, 7: ts, 16: doc })],
+    'ORU^R01': [msh('ORU^R01^ORU_R01'), pid(), pv1({ 2: 'O' }), orc('RE', { 3: 'FILL1001' }),
+      hl7Seg('OBR', { 1: '1', 2: 'ORD1001', 3: 'FILL1001', 4: svc, 7: ts, 22: ts, 25: 'F' }),
+      hl7Seg('OBX', { 1: '1', 2: 'TX', 3: 'IMP^Impression^L', 5: 'No acute cardiopulmonary abnormality.', 11: 'F', 14: ts }),
+      hl7Seg('OBX', { 1: '2', 2: 'NM', 3: 'HR^Heart Rate^L', 5: '72', 6: 'bpm', 7: '60-100', 8: 'N', 11: 'F', 14: ts })],
+    'ACK': [msh('ACK^A01^ACK'), hl7Seg('MSA', { 1: 'AA', 2: 'MSG0001' })],
+  };
+  return (L[type] || [msh('ADT^A01')]).join('\n');
+}
+
+// Shows the last message sent for this type if there is one, otherwise a fresh sample
+async function loadHl7Type(type, forceSample = false) {
+  const saved = forceSample ? null : await dbReq('hl7', 'readonly', s => s.get(type)).catch(() => null);
+  $('hl7').value = saved ? saved.content : sampleFor(type);
+  $('hl7Note').textContent = saved
+    ? `Showing the last message you sent for this type (${new Date(saved.updatedAt).toLocaleString()}).`
+    : 'Showing the sample message.';
+  renderHl7();
+}
+
+$('hl7Type').innerHTML = HL7_TYPES.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+$('hl7Type').value = HL7_TYPES.some(([v]) => v === localStorage.getItem('gcp.hl7Type')) ? localStorage.getItem('gcp.hl7Type') : 'ADT^A01';
+$('hl7Type').onchange = () => { localStorage.setItem('gcp.hl7Type', $('hl7Type').value); loadHl7Type($('hl7Type').value); };
+$('resetHl7').onclick = async () => {
+  await loadHl7Type($('hl7Type').value, true);
+  const auto = autoOptions();
+  if (!auto.any) return;
+  $('hl7').value = applyAutoValues($('hl7').value, auto);
+  $('hl7Note').textContent = `Showing the sample message with ${auto.labels.join(', ')} values generated.`;
+  renderHl7();
+};
+
+// Derives the Message type dropdown value from MSH-9 (e.g. ADT^A01^ADT_A01 → ADT^A01)
+function typeFromHl7(text) {
+  const lines = String(text || '').split(/\r\n|\r|\n/);
+  const msh = lines.find(l => {
+    const seg = l.trim().split('|')[0];
+    return seg && seg.toUpperCase() === 'MSH';
+  });
+  if (!msh) return null;
+  // MSH-9 is at index 8: MSH-1 is the separator, so split fields are shifted by one
+  const [code = '', ev = ''] = (msh.split('|')[8] || '').split('^').map(s => s.trim().toUpperCase());
+  if (!code) return null;
+  if (code === 'ACK') return 'ACK';
+  const key = ev ? `${code}^${ev}` : code;
+  if (HL7_TYPES.some(([v]) => v === key)) return key;
+  return 'CUSTOM';
+}
+
+// When the user pastes or replaces the message body, keep Message type in sync (do not reload content)
+function syncHl7TypeFromMessage() {
+  const t = typeFromHl7($('hl7').value);
+  if (!t || t === $('hl7Type').value) return;
+  $('hl7Type').value = t;
+  localStorage.setItem('gcp.hl7Type', t);
+  $('hl7Note').textContent = `Message type set to ${t} from MSH-9.`;
+}
+$('hl7').addEventListener('input', syncHl7TypeFromMessage);
+
+loadHl7Type($('hl7Type').value);
+
+// =====================================================
+//  HL7 segment browser (search and add segments)
+// =====================================================
+// Message structures (HL7 v2.5), limited to segments in the built-in dictionary.
+// pre: segments in order; grp: a repeating group that follows; starts: segments that open a new group instance; * = repeatable
+const STRUCTS = {
+  ADT_A01: { pre: 'MSH SFT* EVN PID PD1 NK1* PV1 PV2 OBX* AL1* DG1* PR1* GT1* IN1*' },
+  ADT_A03: { pre: 'MSH SFT* EVN PID PD1 NK1* PV1 PV2 AL1* DG1* PR1* OBX* GT1* IN1*' },
+  ADT_A18: { pre: 'MSH SFT* EVN PID PD1 MRG PV1' },
+  ADT_A39: { pre: 'MSH SFT* EVN', grp: 'PID PD1 MRG PV1', starts: 'PID' },
+  ORM_O01: { pre: 'MSH NTE* PID PD1 NTE* PV1 PV2 IN1* GT1 AL1*', grp: 'ORC OBR NTE* DG1* OBX* NTE*', starts: 'ORC' },
+  ORU_R01: { pre: 'MSH SFT* PID PD1 NTE* NK1* PV1 PV2', grp: 'ORC OBR NTE* TQ1* OBX* NTE* SPM*', starts: 'ORC OBR' },
+  ACK: { pre: 'MSH SFT* MSA ERR*' },
+};
+const STRUCT_BY_EVENT = {
+  'ADT^A01': 'ADT_A01', 'ADT^A04': 'ADT_A01', 'ADT^A05': 'ADT_A01', 'ADT^A08': 'ADT_A01', 'ADT^A13': 'ADT_A01', 'ADT^A14': 'ADT_A01',
+  'ADT^A28': 'ADT_A01', 'ADT^A31': 'ADT_A01', 'ADT^A03': 'ADT_A03', 'ADT^A18': 'ADT_A18',
+  'ADT^A39': 'ADT_A39', 'ADT^A40': 'ADT_A39', 'ADT^A41': 'ADT_A39', 'ADT^A42': 'ADT_A39',
+  'ORM^O01': 'ORM_O01', 'ORU^R01': 'ORU_R01', ACK: 'ACK',
+};
+
+// Set IDs of these count across the whole message; others restart in each group
+const MSG_WIDE_SET_ID = new Set(['OBR', 'PID']);
+
+const splitLines = () => $('hl7').value.split(/\r\n|\r|\n/);
+const segOf = line => line.trim() ? line.split('|')[0].trim().toUpperCase() : '';
+// Value of field n in the last segment named seg (MSH fields are shifted by one because MSH-1 is the separator)
+function lastField(lines, seg, n) {
+  const line = [...lines].reverse().find(l => segOf(l) === seg);
+  return line ? line.split('|')[seg === 'MSH' ? n - 1 : n] || '' : '';
+}
+function lastNonBlank(lines) { for (let i = lines.length - 1; i >= 0; i--) if (lines[i].trim()) return i; return -1; }
+function caretLine() { const ta = $('hl7'); return ta.value.slice(0, ta.selectionStart).split(/\r\n|\r|\n/).length - 1; }
+
+// Structure name from MSH-9: component 3 if present, otherwise looked up from message code and trigger event
+function msgStructure(lines) {
+  if (!lines.some(l => segOf(l) === 'MSH')) return null;
+  const [code = '', ev = '', st = ''] = lastField(lines, 'MSH', 9).split('^').map(s => s.trim().toUpperCase());
+  return st || STRUCT_BY_EVENT[`${code}^${ev}`] || STRUCT_BY_EVENT[code] || null;
+}
+
+function compileStruct(name) {
+  const d = STRUCTS[name]; if (!d) return null;
+  const toks = (s, grp) => (s || '').split(' ').filter(Boolean).map(t => ({ seg: t.replace('*', ''), rep: t.endsWith('*'), grp }));
+  return { name, order: [...toks(d.pre, false), ...toks(d.grp, true)], starts: (d.starts || '').split(' ').filter(Boolean) };
+}
+const ranksOf = (cs, seg, grp) => cs.order.flatMap((e, i) => e.seg === seg && e.grp === grp ? [i] : []);
+
+// Gives each segment line its position in the structure and the group instance it belongs to (-1 = outside groups)
+function layout(lines, cs) {
+  const rows = [];
+  let inst = -1, instMax = -1, last = -1;
+  const pick = (rs, after) => rs.find(r => r >= after) ?? rs[rs.length - 1];
+  lines.forEach((line, i) => {
+    const seg = segOf(line); if (!seg) return;
+    const g = ranksOf(cs, seg, true), p = ranksOf(cs, seg, false);
+    let rank, li = -1;
+    if (cs.starts.includes(seg) && (inst < 0 || instMax >= g[0])) { inst++; rank = instMax = g[0]; li = inst; }
+    else if (inst >= 0 && g.length) { rank = pick(g, instMax); instMax = Math.max(instMax, rank); li = inst; }
+    else if (p.length) rank = pick(p, last);
+    else { rank = last; li = rows.length ? rows[rows.length - 1].inst : -1; }
+    last = rank;
+    rows.push({ i, seg, rank, inst: li });
+  });
+  return { rows, insts: inst + 1 };
+}
+
+// Decides whether seg can be added to the message, where it belongs, and its Set ID
+function assessSeg(seg, lines) {
+  const st = msgStructure(lines);
+  const cs = st && compileStruct(st);
+  const count = rows => rows.filter(r => r.seg === seg).length;
+  if (seg === 'MSH') return lines.some(l => segOf(l) === 'MSH')
+    ? { status: 'have', st, reason: 'A message has exactly one MSH, and this one already has it.' }
+    : { status: 'ok', st, after: -1, setId: 1 };
+  if (!cs) {
+    const n = lines.filter(l => segOf(l) === seg).length;
+    return { status: 'ok', st, generic: true, rep: true, after: lastNonBlank(lines), setId: n + 1 };
+  }
+  const g = ranksOf(cs, seg, true), p = ranksOf(cs, seg, false);
+  if (!g.length && !p.length) return { status: 'na', st, reason: `${seg} is not part of the ${st} message structure.` };
+  const L = layout(lines, cs);
+  const useGrp = g.length > 0 && (L.insts > 0 || !p.length);
+  const rep = cs.order.some(e => e.seg === seg && e.grp === useGrp && e.rep);
+  const total = count(L.rows);
+
+  if (useGrp && L.insts > 0) {
+    const inst = L.rows.filter(r => r.inst === L.insts - 1);
+    const n = count(inst);
+    const lastBelow = max => { const b = inst.filter(r => r.rank <= max); return (b.length ? b[b.length - 1] : inst[inst.length - 1]).i; };
+    if (cs.starts.includes(seg)) {
+      // e.g. an OBR after an ORC that has no OBR yet joins that group; otherwise it opens a new group
+      if (!n && inst.every(r => r.rank < g[0])) return { status: 'ok', st, rep, after: lastBelow(g[0]), setId: total + 1 };
+      return { status: 'ok', st, rep, after: inst[inst.length - 1].i, setId: total + 1, newGroup: true };
+    }
+    if (!rep && n) return { status: 'have', st, reason: `${seg} is already in the last ${cs.starts.join('/')} group and can appear only once per group. Add a new ${cs.starts.join(' or ')} first to start another group.` };
+    return { status: 'ok', st, rep, after: lastBelow(Math.max(...g)), setId: (MSG_WIDE_SET_ID.has(seg) ? total : n) + 1 };
+  }
+  const scope = L.rows.filter(r => r.inst === -1);
+  const n = count(scope);
+  if (!rep && n) return { status: 'have', st, reason: `${seg} is already in the message and ${st} allows it only once.` };
+  const max = Math.max(...(useGrp ? g : p));
+  const before = scope.filter(r => r.rank <= max);
+  return { status: 'ok', st, rep, after: before.length ? before[before.length - 1].i : -1, setId: n + 1 };
+}
+
+function targetLine(seg, a, lines, mode) {
+  if (seg === 'MSH') return -1;
+  if (mode === 'end') return lastNonBlank(lines);
+  if (mode === 'cursor') return Math.min(caretLine(), lines.length - 1);
+  return a.after;
+}
+
+// A new segment prefilled with sample values; Set IDs and order numbers follow what is already in the message
+function segTemplate(seg, a, lines) {
+  if (seg === 'MSH') return sampleFor($('hl7Type').value).split('\n')[0];
+  const ts = new Date().toISOString().replace(/\D/g, '').slice(0, 14);
+  const n = String(a.setId || 1);
+  const newId = p => p + Date.now().toString(36).slice(-5).toUpperCase();
+  const doc = '1234^SMITH^JANE^^^DR', addr = '123 MAIN ST^^SPRINGFIELD^IL^62701^USA';
+  const patient = lastField(lines, 'PID', 5) || 'DOE^JOHN^A';
+  const oru = a.st === 'ORU_R01';
+  const T = {
+    SFT: { 1: 'TESTVENDOR', 2: '1.0', 3: 'TESTAPP', 4: '1001' },
+    EVN: { 1: lastField(lines, 'MSH', 9).split('^')[1] || '', 2: ts },
+    PID: { 1: n, 3: '12345^^^HOSP^MR', 5: 'DOE^JOHN^A', 7: '19800101', 8: 'M', 11: addr, 13: '555-1234' },
+    PD1: { 4: doc },
+    NK1: { 1: n, 2: 'DOE^JANE', 3: 'SPO^Spouse^HL70063', 4: addr, 5: '555-1234', 7: 'EP^Emergency contact person^HL70131' },
+    PV1: { 1: '1', 2: 'O', 3: 'CLINIC^1^1^HOSP', 7: doc, 19: 'V0001', 44: ts },
+    PV2: { 3: '^Chest pain', 8: ts },
+    NTE: { 1: n, 2: 'L', 3: 'Comment text' },
+    ORC: { 1: oru ? 'RE' : 'NW', 2: newId('ORD'), 9: ts, 12: doc },
+    OBR: { 1: n, 2: (!a.newGroup && lastField(lines, 'ORC', 2)) || newId('ORD'), 4: '71020^CHEST X-RAY 2 VIEWS^CPT', 7: ts, 16: doc, ...(oru ? { 22: ts, 25: 'F' } : {}) },
+    TQ1: { 1: n, 7: ts, 9: 'R^Routine^HL70485' },
+    OBX: { 1: n, 2: 'NM', 3: '8867-4^Heart rate^LN', 5: '72', 6: '/min', 7: '60-100', 8: 'N', 11: 'F', 14: ts },
+    SPM: { 1: n, 2: newId('SPEC'), 4: 'BLD^Whole blood^HL70487', 17: ts },
+    AL1: { 1: n, 2: 'DA', 3: '^PENICILLIN', 4: 'SV', 5: 'HIVES' },
+    DG1: { 1: n, 3: 'R07.9^Chest pain, unspecified^I10', 6: 'A' },
+    PR1: { 1: n, 3: '71020^CHEST X-RAY 2 VIEWS^C4', 5: ts },
+    GT1: { 1: n, 3: patient, 5: addr, 6: '555-1234', 11: 'SEL^Self^HL70063' },
+    IN1: { 1: n, 2: 'PLAN01', 3: 'INS001', 4: 'ACME HEALTH', 16: patient, 17: 'SEL^Self^HL70063', 36: 'POL12345' },
+    MRG: { 1: '54321^^^HOSP^MR', 7: 'DOE^JOHNNY' },
+    MSA: { 1: 'AA', 2: 'MSG0001' },
+    ERR: { 3: '207^Application internal error^HL70357', 4: 'E' },
+  };
+  return T[seg] ? hl7Seg(seg, T[seg]) : seg + '|';
+}
+
+// Matches the query against segment code, name and usage, and against field keys, names, definitions and coded values
+function searchSegs(q) {
+  return Object.keys(SEG_DESC).map(seg => {
+    const fields = Object.entries(SEGS[seg] || {}).map(([n, name]) => {
+      const key = `${seg}-${n}`, info = FIELD_INFO[key];
+      const hay = [key, name, info?.def, info?.use, ...(info?.vals || []).map(v => v.join(' '))].join(' ').toLowerCase();
+      return { key, name, hit: !!q && hay.includes(q), nameHit: !!q && (name.toLowerCase().includes(q) || key.toLowerCase() === q) };
+    });
+    if (!q) return { seg, score: 0, fields };
+    const code = seg.toLowerCase();
+    let score = code === q ? 100 : code.startsWith(q) ? 80 : SEG_DESC[seg].toLowerCase().includes(q) ? 60
+      : (SEG_USE[seg] || '').toLowerCase().includes(q) ? 30 : -1;
+    if (fields.some(f => f.nameHit)) score = Math.max(score, 45);
+    else if (fields.some(f => f.hit)) score = Math.max(score, 20);
+    return score >= 0 ? { seg, score, fields } : null;
+  }).filter(Boolean);
+}
+
+function highlight(s, q) {
+  if (!q) return esc(s);
+  const lo = s.toLowerCase();
+  let out = '', i = 0, j;
+  while ((j = lo.indexOf(q, i)) >= 0) { out += esc(s.slice(i, j)) + '<mark>' + esc(s.slice(j, j + q.length)) + '</mark>'; i = j + q.length; }
+  return out + esc(s.slice(i));
+}
+
+const sbTemplates = new Map();
+function renderSegBrowser() {
+  const lines = splitLines();
+  const st = msgStructure(lines);
+  const mode = $('sbMode').value;
+  const q = $('sbSearch').value.trim().toLowerCase();
+  $('sbContext').textContent = !lines.some(l => segOf(l) === 'MSH')
+    ? 'No MSH segment found. Add an MSH first so the message type is known.'
+    : STRUCTS[st] ? `Message structure: ${st} (from MSH-9). Segments are checked against this structure.`
+    : `The browser does not know the structure ${st ? `“${st}”` : 'given in MSH-9'}, so any segment can be added and the suggested position is the end of the message.`;
+
+  const where = (seg, a) => {
+    const at = targetLine(seg, a, lines, mode);
+    if (at < 0) return 'Will be added at the top of the message.';
+    const desc = `after line ${at + 1} (${segOf(lines[at]) || 'blank line'})`;
+    if (mode === 'cursor') return `Will be added ${desc}, where the text cursor is.`;
+    if (mode === 'end') return `Will be added at the end, ${desc}.`;
+    return `Will be added ${desc}${a.newGroup ? ', starting a new group' : ''}.`;
+  };
+  const rank = { ok: 0, have: 1, na: 2 };
+  const results = searchSegs(q).map(r => ({ ...r, a: assessSeg(r.seg, lines) }))
+    .sort((x, y) => y.score - x.score || rank[x.a.status] - rank[y.a.status] || x.seg.localeCompare(y.seg));
+
+  sbTemplates.clear();
+  $('sbResults').innerHTML = results.length ? results.map(({ seg, score, fields, a }) => {
+    const badge = a.status === 'ok' ? `<span class="badge ok">${a.generic ? 'Can add' : `Fits ${esc(a.st || 'message')}`}${a.rep ? ' · repeatable' : ''}</span>`
+      : a.status === 'have' ? '<span class="badge have">Already present</span>'
+      : `<span class="badge na">Not in ${esc(a.st)}</span>`;
+    let body = '';
+    if (a.status === 'ok') {
+      const text = segTemplate(seg, a, lines);
+      sbTemplates.set(seg, text);
+      body = `<div class="why">${esc(where(seg, a))}</div><pre>${esc(text)}</pre>`;
+    } else body = `<div class="why">${esc(a.reason)}</div>`;
+    const hits = fields.filter(f => f.hit).length;
+    const flds = fields.length ? `<details${hits && score < 60 ? ' open' : ''}><summary>Fields (${fields.length})${hits ? ` · ${hits} matching` : ''}</summary><div class="flds">${
+      fields.map(f => `<div>${f.hit ? '<b>' : ''}${highlight(f.key, q)} ${highlight(f.name, q)}${f.hit ? '</b>' : ''}</div>`).join('')}</div></details>` : '';
+    return `<div class="segrow"><div class="top"><b>${highlight(seg, q)}</b> <span>${highlight(SEG_DESC[seg], q)}</span> ${badge}` +
+      `<button data-add="${esc(seg)}" ${a.status === 'ok' ? '' : `disabled title="${esc(a.reason)}"`}>Add</button></div>` +
+      `<div class="why">${highlight(SEG_USE[seg] || '', q)}</div>${body}${flds}</div>`;
+  }).join('') : `<p class="empty">No segments match “${esc(q)}”.</p>`;
+}
+
+function addSegment(seg) {
+  const lines = splitLines();
+  const a = assessSeg(seg, lines);
+  if (a.status !== 'ok') { $('sbStatus').textContent = a.reason; return renderSegBrowser(); }
+  const at = targetLine(seg, a, lines, $('sbMode').value);
+  const text = sbTemplates.get(seg) || segTemplate(seg, a, lines);
+  lines.splice(at + 1, 0, text);
+  const ta = $('hl7');
+  ta.value = lines.join('\n');
+  const start = lines.slice(0, at + 1).reduce((s, l) => s + l.length + 1, 0);
+  ta.focus({ preventScroll: true });
+  ta.setSelectionRange(start, start + text.length);
+  $('sbStatus').textContent = `Added ${seg} on line ${at + 2}. It is selected in the message box above so you can edit it.`;
+  renderHl7();
+}
+
+$('sbMode').value = ['auto', 'cursor', 'end'].includes(localStorage.getItem('gcp.sbMode')) ? localStorage.getItem('gcp.sbMode') : 'auto';
+$('sbMode').onchange = () => { localStorage.setItem('gcp.sbMode', $('sbMode').value); renderSegBrowser(); };
+$('sbSearch').addEventListener('input', renderSegBrowser);
+$('segBrowser').addEventListener('toggle', () => { if ($('segBrowser').open) renderSegBrowser(); });
+$('sbResults').addEventListener('click', e => { const seg = e.target.dataset.add; if (seg) addSegment(seg); });
+['click', 'keyup'].forEach(ev => $('hl7').addEventListener(ev, () => { if ($('segBrowser').open && $('sbMode').value === 'cursor') renderSegBrowser(); }));
+
+// =====================================================
+//  Auto-generated values (new patient / order / result)
+// =====================================================
+const AUTO_BOXES = { patient: ['autoPatient', 'new patient'], order: ['autoOrder', 'new order'], result: ['autoResult', 'new result'] };
+function autoOptions() {
+  const o = Object.fromEntries(Object.entries(AUTO_BOXES).map(([k, [id]]) => [k, $(id).checked]));
+  o.labels = Object.entries(AUTO_BOXES).filter(([k]) => o[k]).map(([, [, label]]) => label);
+  o.any = o.labels.length > 0;
+  return o;
+}
+try {
+  const saved = JSON.parse(localStorage.getItem('gcp.auto') || '{}');
+  saved.order ??= saved.study;
+  Object.entries(AUTO_BOXES).forEach(([k, [id]]) => { $(id).checked = !!saved[k]; });
+} catch {}
+Object.values(AUTO_BOXES).forEach(([id]) => $(id).addEventListener('change', () => {
+  const { patient, order, result } = autoOptions();
+  localStorage.setItem('gcp.auto', JSON.stringify({ patient, order, result }));
+}));
+
+const FAMILY_NAMES = ['SMITH', 'JOHNSON', 'WILLIAMS', 'BROWN', 'JONES', 'GARCIA', 'MILLER', 'DAVIS', 'MARTINEZ', 'LOPEZ', 'WILSON', 'ANDERSON', 'TAYLOR', 'THOMAS', 'MOORE', 'MARTIN', 'LEE', 'PATEL', 'NGUYEN', 'KUMAR'];
+const GIVEN_NAMES = {
+  M: ['JAMES', 'JOHN', 'ROBERT', 'MICHAEL', 'DAVID', 'WILLIAM', 'RICHARD', 'JOSEPH', 'THOMAS', 'DANIEL', 'RAVI', 'CARLOS'],
+  F: ['MARY', 'PATRICIA', 'JENNIFER', 'LINDA', 'ELIZABETH', 'SUSAN', 'JESSICA', 'SARAH', 'KAREN', 'NANCY', 'PRIYA', 'MARIA'],
+};
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+const rndDigits = n => Array.from({ length: n }, () => Math.floor(Math.random() * 10)).join('');
+// Keeps a leading letter prefix (ORD, V, FILL...) and replaces the rest with random digits
+function regenId(old) {
+  const [, prefix, rest] = String(old).match(/^([A-Za-z]*)(.*)$/);
+  let v;
+  do v = prefix + rndDigits(Math.max(6, rest.length)); while (v === old);
+  return v;
+}
+const newUid = () => '2.25.' + BigInt('0x' + crypto.randomUUID().replace(/-/g, '')).toString();
+function setComp(v, k, x) { const c = String(v).split('^'); while (c.length < k) c.push(''); c[k - 1] = x; return c.join('^'); }
+
+// Calls fn(seg, field) for each segment line; field.get/set/has address fields by HL7 number
+function editSegments(text, fn) {
+  return text.split(/\r\n|\r|\n/).map(line => {
+    const seg = segOf(line); if (!seg) return line;
+    const parts = line.split('|'), off = seg === 'MSH' ? -1 : 0;
+    fn(seg, {
+      get: n => parts[n + off] ?? '',
+      has: n => !!(parts[n + off] || '').trim(),
+      set: (n, v) => { while (parts.length <= n + off) parts.push(''); parts[n + off] = v; },
+    });
+    return parts.join('|');
+  }).join('\n');
+}
+
+function applyAutoValues(text, { patient, order, result }) {
+  const ts = new Date().toISOString().replace(/\D/g, '').slice(0, 14);
+  // The same old value always maps to the same new one, so linked fields (ORC-2 / OBR-2...) stay matched
+  const ids = new Map();
+  const idFor = (cat, old) => { const k = cat + '|' + old; if (!ids.has(k)) ids.set(k, regenId(old)); return ids.get(k); };
+  const mapIds = (f, n, cat) => {
+    if (!f.has(n)) return;
+    f.set(n, f.get(n).split('~').map(r => { const id = r.split('^')[0]; return id ? setComp(r, 1, idFor(cat, id)) : r; }).join('~'));
+  };
+  const stamp = (f, ...ns) => ns.forEach(n => { if (f.has(n)) f.set(n, ts); });
+
+  let person, oldName = null;
+  if (patient) {
+    const sex = Math.random() < 0.5 ? 'M' : 'F';
+    const start = Date.UTC(1940, 0, 1), end = Date.UTC(2015, 11, 31);
+    person = {
+      sex, family: pickOne(FAMILY_NAMES), given: pickOne(GIVEN_NAMES[sex]), middle: String.fromCharCode(65 + Math.floor(Math.random() * 26)),
+      dob: new Date(start + Math.random() * (end - start)).toISOString().slice(0, 10).replace(/-/g, ''),
+    };
+  }
+
+  return editSegments(text, (seg, f) => {
+    if (seg === 'MSH') { f.set(7, ts); f.set(10, 'MSG' + Date.now().toString(36).toUpperCase() + rndDigits(3)); }
+    if (seg === 'EVN') stamp(f, 2);
+
+    if (patient) {
+      if (seg === 'PID') {
+        mapIds(f, 3, 'pid');
+        oldName ??= f.get(5);
+        let name = f.get(5).split('~')[0];
+        [person.family, person.given, person.middle].forEach((v, i) => { name = setComp(name, i + 1, v); });
+        f.set(5, name);
+        f.set(7, person.dob);
+        f.set(8, person.sex);
+        mapIds(f, 18, 'acct');
+      }
+      if (seg === 'MRG') mapIds(f, 1, 'pid');
+      if (seg === 'PV1') { mapIds(f, 19, 'visit'); stamp(f, 44, 45); }
+      if (seg === 'NK1' && f.has(2)) f.set(2, setComp(f.get(2), 1, person.family));
+      for (const [s, n] of [['GT1', 3], ['IN1', 16]])
+        if (seg === s && oldName !== null && f.get(n) === oldName) f.set(n, `${person.family}^${person.given}^${person.middle}`);
+    }
+
+    if (order) {
+      if (seg === 'ORC') { mapIds(f, 2, 'placer'); mapIds(f, 3, 'filler'); stamp(f, 9); }
+      if (seg === 'OBR') { mapIds(f, 2, 'placer'); mapIds(f, 3, 'filler'); mapIds(f, 18, 'acc'); stamp(f, 6, 7); }
+      if (seg === 'TQ1') stamp(f, 7);
+      if (seg === 'SPM') { mapIds(f, 2, 'spm'); stamp(f, 17); }
+      if (seg === 'ZDS' && f.has(1)) f.set(1, setComp(f.get(1), 1, newUid()));
+    }
+
+    if (result) {
+      if (seg === 'OBR') stamp(f, 22);
+      if (seg === 'OBX') {
+        stamp(f, 14);
+        const range = f.get(7).match(/^\s*(-?\d+(?:\.\d+)?)\s*-\s*(-?\d+(?:\.\d+)?)\s*$/);
+        if (f.get(2).trim().toUpperCase() === 'NM' && range && /^-?\d+(\.\d+)?$/.test(f.get(5).trim())) {
+          const [lo, hi] = [Number(range[1]), Number(range[2])];
+          const dec = (f.get(5).trim().split('.')[1] || '').length;
+          f.set(5, (lo + Math.random() * (hi - lo)).toFixed(dec));
+          if (f.has(8)) f.set(8, 'N');
+        }
+      }
+    }
+  });
+}
+
+// =====================================================
+//  DICOM sample (IndexedDB) + STOW-RS send
+// =====================================================
+const DCM_ID = 'sample';
+const DCM_BINARY_VR = new Set(['OB', 'OW', 'OF', 'OD', 'OL', 'OV', 'UN']);
+const DCM_SKIP_TAGS = new Set(['7FE00010', '7FE00008', '00280008']); // PixelData and bulk
+const DCM_PATIENT_TAGS = {
+  '00100010': 'name',  // PatientName
+  '00100020': 'id',    // PatientID
+  '00100030': 'dob',   // PatientBirthDate
+  '00100040': 'sex',   // PatientSex
+};
+const DCM_REGEN_TAGS = [
+  '00080018', // SOPInstanceUID
+  '00020003', // MediaStorageSOPInstanceUID
+  '0020000D', // StudyInstanceUID
+  '0020000E', // SeriesInstanceUID
+  '00080020', // StudyDate
+  '00080021', // SeriesDate
+  '00080022', // AcquisitionDate
+  '00080023', // ContentDate
+  '00080030', // StudyTime
+  '00080031', // SeriesTime
+  '00080032', // AcquisitionTime
+  '00080033', // ContentTime
+  '00080050', // AccessionNumber
+  '00200010', // StudyID
+];
+
+const dcmState = { fileName: '', tags: [], buffer: null };
+
+function requireDcmjs() {
+  if (typeof dcmjs === 'undefined' || !dcmjs?.data) throw new Error('dcmjs failed to load. Check network access to unpkg.com, then reload.');
+  return dcmjs;
+}
+
+function dcmTagName(tag) {
+  try {
+    const dict = requireDcmjs().data.DicomMetaDictionary.dictionary || {};
+    return dict['x' + tag]?.name || dict[tag]?.name || dict['(' + tag.slice(0, 4) + ',' + tag.slice(4) + ')']?.name || '';
+  } catch { return ''; }
+}
+
+function dcmEntryToString(entry) {
+  if (!entry) return '';
+  const v = entry.Value;
+  if (v == null) return '';
+  if (!Array.isArray(v)) return String(v);
+  if (!v.length) return '';
+  if (v[0] instanceof ArrayBuffer || ArrayBuffer.isView(v[0])) return '';
+  if (typeof v[0] === 'object' && v[0] !== null) {
+    if ('Alphabetic' in v[0] || 'Ideographic' in v[0] || 'Phonetic' in v[0]) {
+      return v.map(p => p.Alphabetic || p.Ideographic || p.Phonetic || '').join('\\');
+    }
+    return '';
+  }
+  return v.map(x => String(x ?? '')).join('\\');
+}
+
+function extractDcmTags(dicomDict) {
+  const rows = [];
+  const pushGroup = (obj, group) => {
+    if (!obj) return;
+    for (const tag of Object.keys(obj).sort()) {
+      if (DCM_SKIP_TAGS.has(tag)) continue;
+      const entry = obj[tag];
+      const vr = entry.vr || '';
+      if (DCM_BINARY_VR.has(vr)) continue;
+      const value = dcmEntryToString(entry);
+      if (value === '' && DCM_BINARY_VR.has(vr)) continue;
+      rows.push({ tag, vr, name: dcmTagName(tag) || tag, value, group });
+    }
+  };
+  pushGroup(dicomDict.meta, 'meta');
+  pushGroup(dicomDict.dict, 'dataset');
+  return rows;
+}
+
+function patientFromHl7(text = $('hl7').value) {
+  const lines = String(text || '').split(/\r\n|\r|\n/);
+  const pid = lines.find(l => (l.trim().split('|')[0] || '').toUpperCase() === 'PID');
+  if (!pid) return null;
+  const p = pid.split('|');
+  const idField = p[3] || '';
+  const id = idField.split('~')[0].split('^')[0].trim();
+  const name = (p[5] || '').split('~')[0].trim(); // Family^Given^Middle…
+  const dobRaw = (p[7] || '').trim();
+  const dob = dobRaw.replace(/\D/g, '').slice(0, 8);
+  const sex = ((p[8] || '').trim().charAt(0) || '').toUpperCase();
+  return { id, name, dob, sex };
+}
+
+function setDcmTagValue(tag, value, vr = 'LO', group = 'dataset') {
+  let row = dcmState.tags.find(t => t.tag === tag);
+  if (!row) {
+    row = { tag, vr, name: dcmTagName(tag) || tag, value: '', group };
+    dcmState.tags.push(row);
+    dcmState.tags.sort((a, b) => a.tag.localeCompare(b.tag));
+  }
+  row.value = value == null ? '' : String(value);
+}
+
+function applyHl7PatientToDcmTags() {
+  const patient = patientFromHl7();
+  if (!patient) throw new Error('No PID segment in the HL7 message. Patient demographics cannot be synced.');
+  if (patient.name) setDcmTagValue('00100010', patient.name, 'PN');
+  if (patient.id) setDcmTagValue('00100020', patient.id, 'LO');
+  if (patient.dob) setDcmTagValue('00100030', patient.dob, 'DA');
+  if (patient.sex) setDcmTagValue('00100040', patient.sex, 'CS');
+  return patient;
+}
+
+function generateDicomValues(opts = {}) {
+  const patient = applyHl7PatientToDcmTags();
+  const studyUid = opts.studyUid || newUid();
+  const seriesUid = opts.seriesUid || newUid();
+  const sopUid = newUid();
+  const now = new Date();
+  const date = opts.date || now.toISOString().slice(0, 10).replace(/-/g, '');
+  const timeBase = opts.time || now.toISOString().replace(/\D/g, '').slice(8, 14);
+  // Slightly offset content time per instance so frames are distinguishable
+  const time = opts.instanceNumber > 1
+    ? String((Number(timeBase) + (opts.instanceNumber - 1)) % 240000).padStart(6, '0')
+    : timeBase;
+  const accession = opts.accession || ('ACC' + rndDigits(8));
+  const studyId = opts.studyId || ('ST' + rndDigits(6));
+
+  const setIfPresentOrKnown = (tag, value, vr, group) => {
+    const row = dcmState.tags.find(t => t.tag === tag);
+    if (row) row.value = value;
+    else if (DCM_REGEN_TAGS.includes(tag) || tag === '00200013') setDcmTagValue(tag, value, vr, group || (tag.startsWith('0002') ? 'meta' : 'dataset'));
+  };
+
+  setIfPresentOrKnown('0020000D', studyUid, 'UI');
+  setIfPresentOrKnown('0020000E', seriesUid, 'UI');
+  setIfPresentOrKnown('00080018', sopUid, 'UI');
+  setIfPresentOrKnown('00020003', sopUid, 'UI', 'meta');
+  for (const tag of ['00080020', '00080021', '00080022', '00080023']) setIfPresentOrKnown(tag, date, 'DA');
+  for (const tag of ['00080030', '00080031', '00080032', '00080033']) setIfPresentOrKnown(tag, time, 'TM');
+  setIfPresentOrKnown('00080050', accession, 'SH');
+  setIfPresentOrKnown('00200010', studyId, 'SH');
+  if (opts.instanceNumber != null) setIfPresentOrKnown('00200013', String(opts.instanceNumber), 'IS');
+  return { patient, studyUid, seriesUid, sopUid };
+}
+
+function valueForVr(vr, str) {
+  if (str == null) return [];
+  const s = String(str);
+  if (!s.length) return [];
+  const parts = s.split('\\');
+  if (['US', 'SS', 'UL', 'SL', 'IS'].includes(vr)) return parts.map(x => Number(x));
+  if (vr === 'DS' || vr === 'FD' || vr === 'FL') return parts.map(x => (x === '' ? x : Number(x)));
+  return parts;
+}
+
+function applyTagsToDict(dicomDict, tags) {
+  for (const row of tags) {
+    const target = row.group === 'meta' ? dicomDict.meta : dicomDict.dict;
+    if (!target) continue;
+    const values = valueForVr(row.vr, row.value);
+    if (target[row.tag]) {
+      target[row.tag].Value = values;
+      if (row.vr) target[row.tag].vr = row.vr;
+    } else if (row.value !== '') {
+      target[row.tag] = { vr: row.vr || 'LO', Value: values };
+    }
+  }
+  // Keep file-meta SOP Instance UID aligned with dataset when both exist
+  const sop = tags.find(t => t.tag === '00080018')?.value;
+  if (sop && dicomDict.meta?.['00020003']) dicomDict.meta['00020003'].Value = [sop];
+  if (sop && !dicomDict.meta?.['00020003'] && tags.some(t => t.tag === '00020003')) {
+    dicomDict.meta['00020003'] = { vr: 'UI', Value: [sop] };
+  }
+}
+
+function buildDicomBuffer() {
+  const dcm = requireDcmjs();
+  if (!dcmState.buffer) throw new Error('No DICOM sample loaded. Click “Select DICOM file…” first.');
+  // Always align patient demographics with the current HL7 message before write/send
+  applyHl7PatientToDcmTags();
+  const dicomDict = dcm.data.DicomMessage.readFile(dcmState.buffer.slice(0));
+  applyTagsToDict(dicomDict, dcmState.tags);
+  return dicomDict.write();
+}
+
+async function saveDcmState() {
+  if (!dcmState.buffer) return;
+  await dbReq('dicom', 'readwrite', s => s.put({
+    id: DCM_ID,
+    fileName: dcmState.fileName,
+    tags: dcmState.tags,
+    buffer: dcmState.buffer,
+    updatedAt: Date.now(),
+  }));
+}
+
+function updateDcmStatus(extra = '') {
+  if (!dcmState.buffer) {
+    $('dcmStatus').textContent = 'No DICOM sample stored yet.';
+    $('genDicom').hidden = true;
+    $('syncDicomPatient').hidden = true;
+    $('clearDicom').hidden = true;
+    $('dcmPanel').hidden = true;
+    return;
+  }
+  $('genDicom').hidden = false;
+  $('syncDicomPatient').hidden = false;
+  $('clearDicom').hidden = false;
+  $('dcmPanel').hidden = false;
+  $('dcmTagCount').textContent = String(dcmState.tags.length);
+  const when = extra || `Stored sample: ${dcmState.fileName} · ${dcmState.tags.length} editable tags (pixel data preserved).`;
+  $('dcmStatus').textContent = when;
+}
+
+function renderDcmTags() {
+  const wrap = $('dcmTagWrap');
+  if (!dcmState.tags.length) {
+    wrap.innerHTML = '<p class="hl7table-empty">No editable tags.</p>';
+    $('dcmTagCount').textContent = '0';
+    return;
+  }
+  $('dcmTagCount').textContent = String(dcmState.tags.length);
+  wrap.innerHTML = `<table><thead><tr><th>Tag</th><th>VR</th><th>Name</th><th>Value</th></tr></thead><tbody>${
+    dcmState.tags.map((t, i) => `<tr>
+      <td class="key">${esc(t.tag.slice(0, 4))},${esc(t.tag.slice(4))}</td>
+      <td class="tag-vr">${esc(t.vr)}</td>
+      <td class="tag-name">${esc(t.name)}</td>
+      <td class="tag-val"><input type="text" data-dcm-i="${i}" value="${esc(t.value)}" spellcheck="false"></td>
+    </tr>`).join('')
+  }</tbody></table>`;
+}
+
+let dcmSaveTimer = 0;
+$('dcmTagWrap').addEventListener('input', e => {
+  const inp = e.target.closest('input[data-dcm-i]');
+  if (!inp) return;
+  const i = Number(inp.dataset.dcmI);
+  if (!dcmState.tags[i]) return;
+  dcmState.tags[i].value = inp.value;
+  clearTimeout(dcmSaveTimer);
+  dcmSaveTimer = setTimeout(() => saveDcmState().catch(() => {}), 400);
+});
+
+async function loadDicomFile(file) {
+  const dcm = requireDcmjs();
+  const buffer = await file.arrayBuffer();
+  const dicomDict = dcm.data.DicomMessage.readFile(buffer);
+  dcmState.fileName = file.name;
+  dcmState.buffer = buffer;
+  dcmState.tags = extractDcmTags(dicomDict);
+  try { applyHl7PatientToDcmTags(); } catch {}
+  await saveDcmState();
+  renderDcmTags();
+  updateDcmStatus(`Loaded ${file.name} into IndexedDB · ${dcmState.tags.length} tags. Patient fields synced from HL7 when PID is present.`);
+  $('dcmPanel').open = true;
+  log('DICOM sample stored', file.name, dcmState.tags.length + ' tags');
+}
+
+async function initDicom() {
+  try {
+    const rec = await dbReq('dicom', 'readonly', s => s.get(DCM_ID));
+    if (!rec?.buffer) { updateDcmStatus(); return; }
+    dcmState.fileName = rec.fileName || 'sample.dcm';
+    dcmState.buffer = rec.buffer;
+    dcmState.tags = Array.isArray(rec.tags) ? rec.tags : [];
+    renderDcmTags();
+    updateDcmStatus();
+  } catch {
+    updateDcmStatus();
+  }
+}
+
+$('loadDicom').onclick = () => $('dcmPick').click();
+$('dcmPick').onchange = async e => {
+  const f = e.target.files?.[0];
+  e.target.value = '';
+  if (!f) return;
+  try { await loadDicomFile(f); }
+  catch (err) { log('ERROR', 'DICOM load failed: ' + err.message); alert(err.message); }
+};
+
+$('genDicom').onclick = async () => {
+  try {
+    if (!dcmState.buffer) throw new Error('Load a DICOM sample first.');
+    const { patient, studyUid } = generateDicomValues();
+    renderDcmTags();
+    await saveDcmState();
+    updateDcmStatus(`Generated new UIDs/dates. Patient ${patient.name || patient.id || '(from HL7)'} kept. Study UID ${studyUid}`);
+    $('dcmPanel').open = true;
+    log('DICOM regenerated', 'patient=' + (patient.name || patient.id), 'study=' + studyUid);
+  } catch (err) { log('ERROR', err.message); alert(err.message); }
+};
+
+$('syncDicomPatient').onclick = async () => {
+  try {
+    const patient = applyHl7PatientToDcmTags();
+    renderDcmTags();
+    await saveDcmState();
+    updateDcmStatus(`Patient synced from HL7: ${patient.name || '—'} · ID ${patient.id || '—'} · DOB ${patient.dob || '—'} · Sex ${patient.sex || '—'}`);
+    log('DICOM patient synced from HL7', patient);
+  } catch (err) { log('ERROR', err.message); alert(err.message); }
+};
+
+$('clearDicom').onclick = async () => {
+  if (!confirm('Remove the stored DICOM sample and tags from this browser?')) return;
+  dcmState.fileName = '';
+  dcmState.tags = [];
+  dcmState.buffer = null;
+  await dbReq('dicom', 'readwrite', s => s.delete(DCM_ID)).catch(() => {});
+  renderDcmTags();
+  updateDcmStatus();
+  log('DICOM sample cleared');
+};
+
+function dcmInstanceCount() {
+  const n = parseInt($('dcmCount').value, 10);
+  if (!Number.isFinite(n) || n < 1) return 1;
+  return Math.min(100, n);
+}
+
+async function stowOneDicom(t, token, arrayBuffer) {
+  const boundary = 'DICOMBOUNDARY' + Math.random().toString(16).slice(2);
+  const body = new Blob([`--${boundary}\r\nContent-Type: application/dicom\r\n\r\n`, arrayBuffer, `\r\n--${boundary}--\r\n`]);
+  const r = await fetch(`${base(t)}/dicomStores/${encodeURIComponent(t.dicomStore)}/dicomWeb/studies`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': `multipart/related; type="application/dicom"; boundary=${boundary}`,
+      Accept: 'application/dicom+json',
+    },
+    body,
+  });
+  return { status: r.status, text: await r.text() };
+}
+
+$('dcmCount').value = Math.min(100, Math.max(1, parseInt(localStorage.getItem('gcp.dcmCount') || '1', 10) || 1));
+$('dcmCount').onchange = () => localStorage.setItem('gcp.dcmCount', String(dcmInstanceCount()));
+
+$('sendDicom').onclick = async () => {
+  const btn = $('sendDicom');
+  try {
+    if (!dcmState.buffer) throw new Error('Load a DICOM sample first (Select DICOM file…).');
+    const t = normalizeTarget(currentTarget()) || currentTarget();
+    if (isEndpoint(t)) throw new Error(`Target "${t.name}" is an HTTP endpoint. DICOM STOW-RS is only supported for GCP Healthcare targets.`);
+    if (!t.dicomStore) throw new Error(`Target "${t.name}" has no DICOM store`);
+    const count = dcmInstanceCount();
+    $('dcmCount').value = String(count);
+    localStorage.setItem('gcp.dcmCount', String(count));
+    btn.disabled = true;
+    btn.textContent = `Sending 0/${count}…`;
+    const token = await getToken($('saSelect').value);
+    const studyUid = newUid();
+    const seriesUid = newUid();
+    const accession = 'ACC' + rndDigits(8);
+    const studyId = 'ST' + rndDigits(6);
+    const date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const time = new Date().toISOString().replace(/\D/g, '').slice(8, 14);
+    const patient = patientFromHl7();
+    let ok = 0, fail = 0;
+    for (let i = 1; i <= count; i++) {
+      btn.textContent = `Sending ${i}/${count}…`;
+      const gen = generateDicomValues({ studyUid, seriesUid, accession, studyId, date, time, instanceNumber: i });
+      const out = buildDicomBuffer();
+      try {
+        const { status, text } = await stowOneDicom(t, token, out);
+        if (status >= 200 && status < 300) ok++; else fail++;
+        log(`DICOM ${i}/${count} ${dcmState.fileName || 'sample'} → ${t.name}`, status, text,
+          `sop=${gen.sopUid}`, patient ? `patient=${patient.name || patient.id}` : '');
+      } catch (err) {
+        fail++;
+        log('ERROR', `DICOM ${i}/${count}: ${err.message}`);
+      }
+    }
+    renderDcmTags();
+    await saveDcmState();
+    updateDcmStatus(`Sent ${ok}/${count} instance(s) to ${t.name}` + (fail ? ` · ${fail} failed` : '') + `. Study UID ${studyUid}`);
+    log(`DICOM batch done`, `${ok} ok, ${fail} failed, study=${studyUid}`);
+  } catch (e) { log('ERROR', e.message); }
+  finally {
+    btn.disabled = false;
+    btn.textContent = 'Generate & send';
+  }
+};
+
+// =====================================================
+//  Routing
+// =====================================================
+function route() {
+  const settings = location.hash === '#settings';
+  $('pageHome').hidden = settings;
+  $('pageSettings').hidden = !settings;
+  $('navHome').classList.toggle('active', !settings);
+  $('navSettings').classList.toggle('active', settings);
+  settings ? refreshSettings() : refreshHome();
+}
+window.addEventListener('hashchange', route);
+initLogs();
+initDicom();
+route();
+</script>
+</body>
+</html>
